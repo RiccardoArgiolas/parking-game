@@ -1,0 +1,303 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parking Club</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#173b36;font:17px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:3vh 20px}header,nav,.row,footer{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}h1{font-size:clamp(23px,4vw,32px);letter-spacing:-1.3px;margin:0}h1 b{display:inline-block;background:#12675b;color:white;border-radius:10px;padding:1px 11px;margin-right:8px}button{font:inherit;font-weight:650;color:inherit;background:white;border:1px solid #cdd9d4;border-radius:13px;padding:11px 8px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:1}button:hover{border-color:#12675b}button:active{transform:translateY(1px)}button[aria-pressed=true],.go{background:#12675b;color:white;border-color:#12675b}nav{margin:20px 0 14px}nav button{font-size:16px}article{display:grid;grid-template-columns:1.75fr 1fr;gap:15px}section{border-radius:22px;overflow:hidden;background:white;box-shadow:0 3px 14px #193e3510}.lot{background:#303e46;display:flex;flex-direction:column;justify-content:center}canvas{width:100%;display:block}footer{color:white;font-size:15px;padding:14px 20px;flex-wrap:wrap}footer b:first-child{color:#ffda77}#panel{display:flex;flex-direction:column;padding:20px;gap:12px;text-align:center;justify-content:space-between}h2{font-size:24px;margin:0 0 5px;letter-spacing:-.7px}p{margin:0;line-height:1.4}#coach{min-height:100px}svg{width:clamp(130px,21vh,196px);display:block;margin:auto;touch-action:none;cursor:grab}small{font-size:14px;color:#51665f}#wheelLabel{font-weight:bold;margin-top:3px}.go{padding:16px 3px;font-size:19px}.go.on{background:#fbd177;color:#153a35}#panel label{font-size:15px;cursor:pointer}input{accent-color:#12675b}#reset{flex:none;padding:8px 14px}aside{text-align:center;font-size:14px;color:#51665f;margin:16px auto}button:focus-visible{outline:4px solid #eb9a32}
+@media(max-width:780px){main{max-width:540px;padding:8px}article{display:block}nav{margin:8px 0;gap:4px}nav button{font-size:13px;padding:7px 2px}footer{padding:7px 12px;font-size:12px}#panel{display:grid;grid-template-columns:29% 1fr;margin-top:8px;gap:7px;padding:10px}#coach,#options{grid-column:1/-1;min-height:0}#dial{grid-row:span 3}svg{width:100%;max-width:124px}h2{font-size:19px;margin:0}body,#wheelLabel{font-size:15px}.go,button{font-size:14px;padding:12px 3px}.row{gap:4px}small{font-size:12px}canvas{max-height:43svh;object-fit:contain}aside{margin:8px 0}}
+nav{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button:nth-child(n+5){grid-column:span 1}
+nav button:last-child{grid-column:span 2}
+@media(min-width:950px){nav{grid-template-columns:repeat(7,1fr)}nav button:last-child{grid-column:auto}nav button{font-size:15px;padding-inline:3px}}
+#options{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}#options label{display:flex;align-items:center;font-size:14px}#options input{width:17px;height:17px;margin:0 6px 0 0}#wheelLabel{font-variant-numeric:tabular-nums;font-size:15px}#scale{position:relative;margin:9px auto 4px;width:80%;max-width:205px;height:7px;border-radius:4px;background:linear-gradient(to right,transparent 49%,#173b36 49% 51%,transparent 51%),repeating-linear-gradient(to right,#849c96 0 1px,transparent 1px 16.6667%),#dde6e1}#marker{position:absolute;top:50%;transform:translate(-50%,-50%);background:#ffcb54;border:2px solid #173b36;border-radius:50%;width:13px;height:13px}@media(max-width:780px){#wheelLabel{font-size:13px}}
+.touchTip{display:none}
+#panel button, #dial{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+@media(max-width:780px),(any-pointer:coarse),(orientation:landscape) and (min-width:781px){
+ #panel{display:grid;grid-template-columns:1.26fr 1fr 1fr;grid-template-areas:"guide guide guide" "steering wheel drive" "opts opts opts" "help help help" "coach coach coach";gap:9px 6px;padding:10px;align-items:center}
+ .touchTip{display:block;grid-area:guide;font-size:14px;font-weight:600}
+ #steering{grid-area:steering;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #straight{grid-column:1/-1;grid-row:2}
+ #drive{grid-area:drive;display:grid;gap:6px}
+ #panel button{min-width:0;padding:2px;height:60px;font-size:14px;line-height:1.1}
+ #panel button b{display:block;font: bold 32px/1 system-ui}
+ #panel button:active{background:#ffcf61;color:#173b36}
+ #dial{grid-area:wheel;min-width:0}
+ #dial svg{width:100%;max-width:118px}
+ #wheelLabel{font-size:12px;min-height:2.5em;display:grid;align-items:center}
+ #options{grid-area:opts;gap:6px 12px}
+ #options label{font-size:13px;min-height:32px}
+ #coach{grid-area:coach;min-height:86px}
+ small{grid-area:help;font-size:12px}
+ aside span{display:none}
+ main{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+@media(max-width:780px) and (orientation:portrait){
+ nav{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+ nav button{flex:none;padding:10px 12px;touch-action:pan-x pan-y;scroll-snap-align:start}
+ canvas{max-height:40svh}
+}
+@media(orientation:landscape) and (max-height:550px){
+ main{max-width:none;padding:6px 12px}
+ article{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;align-items:start}
+ .lot{position:sticky;top:4px}
+ canvas{max-height:88svh;object-fit:contain}
+ #panel{margin:0}
+ nav{margin:6px 0}
+}
+
+@media(orientation:landscape) and (min-width:781px) and (min-height:551px){
+ main{max-width:1530px;margin:auto;padding:clamp(10px,2vh,28px) max(16px,2vw,env(safe-area-inset-left),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom))}
+ header{height:clamp(38px,5.6vh,56px)}
+ h1{font-size:clamp(24px,3.8vh,38px)}
+ nav{grid-template-columns:repeat(7,minmax(0,1fr));margin:1.55vh 0;gap:7px}
+ nav button,nav button:last-child{grid-column:auto;padding:4px 1px;min-height:44px;font-size:clamp(12px,1.42vw,18px);touch-action:manipulation}
+ article{grid-template-columns:minmax(0,1.53fr) minmax(325px,1fr);gap:1.45vw;height:clamp(403px,calc(81vh - 44px),820px);height:clamp(403px,calc(100svh - 19vh - 44px),820px)}
+ .lot{min-height:0;position:relative;background:#55636b}
+ canvas{flex:1 1 0;min-height:0;height:0;object-fit:contain}
+ footer{background:#303e46;padding:1.4vh 1.5vw;font-size:clamp(13px,1.45vw,18px)}
+ #panel{grid-template-areas:"coach coach coach" "opts opts opts" "guide guide guide" "steering wheel drive" "help help help";grid-template-columns:1.26fr 1.06fr 1fr;align-content:space-evenly;gap:6px clamp(6px,.8vw,14px);padding:clamp(9px,1.35vw,22px);min-width:0}
+ #coach{height:clamp(102px,16vh,156px);display:flex;flex-direction:column;justify-content:center;background:#eff6f2;border-radius:16px;padding:8px 12px;line-height:1.25}
+ #coach h2{font-size:clamp(19px,2.1vw,30px)}
+ #tip{font-size:clamp(14px,1.47vw,20px);line-height:1.32}
+ #options{justify-content:space-evenly;gap:6px}
+ #options label{font-size:clamp(13px,1.33vw,18px);min-height:40px}
+ #options input{height:20px;width:20px}
+ .touchTip{font-size:clamp(14px,1.42vw,19px)}
+ #dial svg{max-width:166px}
+ #wheelLabel{font-size:clamp(12px,1.25vw,17px)}
+ #panel button{height:clamp(64px,11vh,106px);border-radius:16px;font-size:clamp(13px,1.4vw,18px);box-shadow:0 3px 0 #173b361a}
+ #panel button b{font-size:clamp(32px,4vw,54px)}
+ #steering,#drive{gap:10px 6px}
+ small{font-size:clamp(12px,1.28vw,17px)}
+ aside{font-size:clamp(12px,1.28vw,16px);margin:1.3vh 0 0}
+}
+</style>
+<main><header><h1><b>P</b>Parking Club</h1><button id="reset">↺ Reset</button></header>
+<nav aria-label="Practice layouts"></nav>
+<article><section class="lot"><canvas width="1240" height="980" aria-label="Overhead parking lot. Park the yellow car inside the mint outline."></canvas>
+<footer><b>● Center paths</b><span>▧ Parking space</span></footer></section>
+<section id="panel"><div id="coach" aria-live="polite"><h2 id="title"></h2><p id="tip"></p></div>
+<div id="options"><label><input id="paths" type="checkbox" checked> Center paths</label><label><input id="auto" type="checkbox"> Auto-center steering</label></div>
+<div id="dial"><svg viewBox="-100 -100 200 200" aria-label="Steering wheel. Drag around the rim up to one and a half turns each way.">
+<circle r="98" fill="#eff3ef"/><g id="rim"><circle r="81" fill="none" stroke="#1b3439" stroke-width="19"/><circle r="86" fill="none" stroke="#465b5e" stroke-width="3"/>
+<path fill="#263e43" d="M-80 -16 Q0 -3 80 -16 V4 Q14 8 12 81 H-12 Q-14 8 -80 4Z"/><circle r="34" fill="#122d31"/><circle r="29" fill="#364f53"/><path d="M-12 5 L0 -5 12 5" stroke="white" fill="none" stroke-width="5"/><rect x="-7" y="-92" width="14" height="22" rx="3" fill="#ffca4f"/></g></svg><div id="wheelLabel"></div><div id="scale" aria-hidden="true"><i id="marker"></i></div></div>
+<div class="touchTip">Hold ← or → to steer and ↑ or ↓ to drive</div>
+<div class="row" id="steering"><button id="left"><b>←</b> Left</button><button id="straight">Center</button><button id="right"><b>→</b> Right</button></div>
+<small>Release near center to straighten · Other angles hold</small>
+<div class="row" id="drive"><button class="go" id="forward"><b>↑</b> Forward</button><button class="go" id="reverse"><b>↓</b> Reverse</button></div></section></article>
+<aside><span>Drag around the rim or hold ← → to steer · 1½ turns each way · Space to center &nbsp;·&nbsp; ↑ ↓ drive<br></span>Steering practice only. In a real car, check all around you and stop if unsure.</aside></main>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),pi=Math.PI;
+c.scale(2,2);
+let level,side,gear,p,steer,moving,won,msg,target,done=[],last=0;
+const names=['Front right','Back right','Back left','Open lot','Between cars','Tight bay','Parallel'];
+let cars=[],halfWidth=46;
+function parked(x,y,a,tint){cars.push({x,y,a,tint})}
+function drawParked(v){
+ pose(v);
+ box(-26,-55,59,115,15,'#15222d66');
+ box(-28,-56,56,112,13,'#233541');
+ box(-27,-55,54,109,13,v.tint);
+ box(-24,-34,48,73,11,'#233947');
+ box(-19,-16,38,40,6,v.tint);
+ box(-16,-13,32,3,1,'#ffffff50');
+ for(let s of [-1,1]){
+ box(s*16-7,-53,14,5,2,'#fffada');box(s*16-7,47,14,6,2,'#c53736');
+ box(s*28-5,-23,10,7,3,v.tint)
+ }
+ c.restore()
+}
+function blocked(q){
+ const [x,y]=point(q,33),sin=Math.sin(q.a),cos=Math.cos(q.a);
+ return cars.some(v=>{
+ const dx=v.x-x,dy=v.y-y,sa=Math.abs(sin),ca=Math.abs(cos);
+ return Math.abs(dx)<56+56*sa+30*ca && Math.abs(dy)<30+56*ca+30*sa &&
+ Math.abs(dx*sin-dy*cos)<56+56*sa+30*ca && Math.abs(dx*cos+dy*sin)<30+56*ca+30*sa
+ })
+}
+names.forEach((name,i)=>{let b=document.createElement('button');b.onclick=()=>start(i);$('nav').append(b)});
+function menu(){[...$('nav').children].forEach((b,i)=>{b.textContent=(done[i]?'✓ ':'')+names[i];b.setAttribute('aria-pressed',level===i)})}
+function start(i){
+ cars=[];halfWidth=46;level=i;side=(i===2||i===5)?-1:1;gear=(i===0||i===4)?1:-1;clearInputs();won=false;msg='';moving=0;steer=0;
+ p={x:310-side*85,y:gear===1?350:167,a:0};
+ target={x:310+side*132,y:p.y-gear*110,a:gear*side*pi/2};
+ if(i===3){p={x:310,y:280,a:0};target=null;gear=1}
+ if(i===4||i===5){
+ const gap=i===4?104:76;
+ halfWidth=i===4?44:37;
+ parked(target.x,target.y-gap,pi/2,'#e37e67');
+ parked(target.x,target.y+gap,-pi/2,'#e1e6e5');
+ if(i===5){
+ parked(178,125,-pi/2,'#8fb1d9');parked(178,429,pi/2,'#a9cdb2');
+ parked(535,180,pi/2,'#9886bd');parked(535,270,-pi/2,'#e37e67')
+ }
+ }
+ if(i===6){
+ p={x:444,y:285,a:pi/2};target={x:310,y:395,a:pi/2};halfWidth=40;
+ parked(142,395,pi/2,'#e37e67');parked(478,395,pi/2,'#dde4e3')
+ }
+ menu();update()
+}
+function step(q,d){
+ let k=steer/110,a=q.a+k*d;
+ return {x:q.x+(k?(Math.cos(q.a)-Math.cos(a))/k:d*Math.sin(a)),y:q.y+(k?(Math.sin(q.a)-Math.sin(a))/k:-d*Math.cos(a)),a}
+}
+function point(q,f,r=0){return [q.x+f*Math.sin(q.a)+r*Math.cos(q.a),q.y-f*Math.cos(q.a)+r*Math.sin(q.a)]}
+function box(x,y,w,h,r,color,line=0){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);if(line){c.lineWidth=line;c.strokeStyle=color;c.stroke()}else{c.fillStyle=color;c.fill()}}
+function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,2*pi);c.fillStyle=color;c.fill()}
+function label(t,x,y,size,color){c.fillStyle=color;c.textAlign='center';c.font='bold '+size+'px system-ui';c.fillText(t,x,y)}
+function pose(q){c.save();c.translate(q.x,q.y);c.rotate(q.a)}
+function car(){
+ pose(p);box(-26,-86,61,116,17,'#16262e77');
+ for(let s of [-1,1]){
+ for(let y of [0,-66]){c.save();c.translate(s*28,y);if(y)c.rotate(Math.atan(.6*steer));box(-5,-12,10,24,3,'#15222d');c.restore()}
+ box(24*s-8,-60,16,8,4,'#ffc347')}
+ box(-27,-89,54,112,14,'#dc8525');box(-26,-89,52,108,13,'#ffca4f');
+ box(-23,-67,46,71,10,'#203c49');box(-18,-49,36,39,7,'#ffcf57');
+ for(let s of [-1,1]){box(s*16-7,-87,14,6,3,'#fffada');box(s*16-7,14,14,6,3,'#e34739')}
+ c.fillStyle='#39352d';c.beginPath();c.moveTo(0,-85);c.lineTo(9,-73);c.lineTo(-9,-73);c.fill();
+ label('FRONT',0,-54,11,'#ffdf89');label('REAR',0,2,11,'#95f2fb');c.restore()
+}
+function draw(){
+ box(0,0,620,490,0,'#55636b');
+ for(let i=0;i<2000;i++)dot((i*177.43)%620,(i*i*3.69)%490,1,'#ffffff0a');
+ for(let y of [0,490]){
+ box(0,y-30,620,60,0,'#d7dcce');box(0,y-23,620,46,0,'#75a876');
+ for(let x=14;x<640;x+=49){dot(x+3,y+4,23,'#243f3833');dot(x,y,21,'#39795c');dot(x-4,y-5,17,'#51966a');dot(x-8,y-7,9,'#70ad75')}
+ }
+ if(target){pose(target);box(-halfWidth,-78,halfWidth*2,156,9,won?'#57ce97':'#427d70');box(-halfWidth,-78,halfWidth*2,156,9,'#abffcc',4);
+ c.restore();label(won?'✓':'P',target.x,target.y+12,36,'#b4ffda')}
+ cars.forEach(drawParked);
+ if($('#paths').checked){
+ for(const direction of [1,-1]){
+   let q=p;
+   for(let i=1;i<=19;i++){
+     q=step(q,direction*9);
+     if(blocked(q))break;
+     const [x,y]=point(q,direction>0?89:-23);
+     if(x<0||x>620||y<30||y>460)break;
+     dot(x,y,i===19?6:3.3,'rgba(255,218,119,0.5)')
+   }
+ }
+ }
+ car()
+}
+let held=new Map(),drag=null,previous=0,inside=false;
+let snap=null;
+function clearInputs(){snap=null;held.clear();drag=null;inside=false}
+const lockDegrees=540;
+function paintWheel(s){
+ const degrees=s*lockDegrees;
+ $('#rim').setAttribute('transform','rotate('+degrees+')');
+ $('#marker').style.left=(50+s*50)+'%';
+ const turns=Math.abs(degrees)/360;
+ $('#wheelLabel').textContent=s?(s>0?'Right':'Left')+' · '+turns.toFixed(2)+(turns.toFixed(2)==='1.00'?' turn':' turns'):'Straight';
+}
+function update(){
+ const turn=steer>0?'right':'left',drive=gear>0?'Forward':'Reverse';
+ let title=won?'Nicely parked!':inside?'Inside the space':drive+' · '+(!steer?'Straight':turn);
+ let tip=won?'You can drive out and try again whenever you like.':inside?'Stop here to park.':!steer?(target?'Park in the green space from either direction. Take as many turns as you like.':'Explore the lot. The yellow dots show both forward and reverse paths.'):gear>0?'The front turns '+turn+'. The rear follows a tighter curve.':'The rear curves '+turn+' while the front swings '+(steer>0?'left':'right')+'.';
+ if(cars.length&&!won&&!inside&&!steer)tip=['Park between the two cars. Watch the front corners as you turn.','This bay is narrower. Watch the front swing as you back in.','Park alongside the curb between the two cars. Leave room at both ends.'][level-4];
+ $('#title').textContent=title;$('#tip').textContent=msg||tip;
+ paintWheel(steer);
+ ['left','straight','right'].forEach((id,i)=>$('#'+id).setAttribute('aria-pressed',Math.sign(steer)===i-1));
+ $('#forward').classList.toggle('on',moving===1);$('#reverse').classList.toggle('on',moving===-1);draw()
+}
+function stop(){
+ moving=0;won=inside;
+ if(won){done[level]=true;menu()}
+ update()
+}
+function setWheel(s){
+ const changed=Math.sign(steer)!==Math.sign(s);
+ steer=s;
+ if(changed)update();
+ else {paintWheel(s);draw()}
+}
+function run(d){
+ won=false;gear=moving=d;msg='';last=performance.now();update()
+}
+function tick(t){
+ const dt=Math.max(0,Math.min(.05,(t-previous)/1000));previous=t;
+ if(snap){
+  snap.elapsed+=dt;
+  const u=Math.min(1,snap.elapsed/.18);
+  setWheel(snap.from*(1-u)*(1-u));
+  if(u===1)snap=null;
+ }
+ const dir=Array.from(held.values()).pop();
+ if(dir && drag===null && steer!==dir)adjust(dir,dt*420/lockDegrees);
+ if(moving){
+ let distance=Math.min(0.05,Math.max(0,(t-last)/1000))*56;last=t;
+ let q=step(p,moving*distance);
+ let corners=[-23,89].flatMap(f=>[-28,28].map(r=>point(q,f,r)));
+ if(blocked(q)){msg='Close to a parked car. There’s room to adjust and try again.';stop()}
+ else if(corners.some(([x,y])=>x<1||x>619||y<31||y>459)){msg='At the edge of the lot. There’s room to go the other way.';stop()}
+ else{
+ p=q;
+ let fits=!!target&&corners.every(([x,y])=>Math.abs(x-target.x)<=78&&Math.abs(y-target.y)<=halfWidth)&&Math.abs(Math.sin(p.a))>.98;
+ if(inside!==fits){inside=fits;update()}else draw()
+ }}
+ requestAnimationFrame(tick)
+}
+$('#reset').onclick=()=>start(level);
+function adjust(d,amount){setWheel(Math.max(-1,Math.min(1,steer+d*amount)))}
+function press(id,d){
+ snap=null;held.set(id,d);drag=null;
+ adjust(d,12/lockDegrees)
+}
+function relax(){
+ if(held.size || drag!==null || !steer)return;
+ if(Math.abs(steer)<=.08) snap ??= {from:steer,elapsed:0};
+ else if($('#auto').checked)setWheel(0)
+}
+function release(id){if(held.delete(id))relax()}
+$('#auto').onchange=()=>{
+ $('small').textContent=$('#auto').checked?'Release steering to straighten the wheels':'Release near center to straighten · Other angles hold';
+ relax();
+ $('#auto').blur()
+};
+$('#paths').onchange=()=>{draw();$('#paths').blur()};
+function center(){snap=null;held.clear();drag=null;setWheel(0)}
+$('#straight').onclick=center;
+for(let d of [-1,1]){
+ let b=$(d<0?'#left':'#right');
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(e.pointerId,d)};
+ b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>release(e.pointerId);
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat)press(b,d)};
+ b.onkeyup=b.onblur=()=>release(b)
+}
+for(let d of [1,-1]){
+ let b=$(d>0?'#forward':'#reverse');
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);run(d)};
+ b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>{if(moving===d)stop()};
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=e=>{if(e.detail===0){run(d);setTimeout(stop,350)}}
+}
+const wheel=$('svg');
+let lastAngle;
+function rimAngle(e){
+ const bounds=wheel.getBoundingClientRect();
+ const x=e.clientX-bounds.left-bounds.width/2,y=e.clientY-bounds.top-bounds.height/2;
+ return Math.hypot(x,y)<bounds.width*.12?null:Math.atan2(y,x);
+}
+wheel.onpointerdown=e=>{
+ if(drag!==null)return;
+ wheel.setPointerCapture(e.pointerId);snap=null;held.clear();drag=e.pointerId;lastAngle=rimAngle(e)
+};
+wheel.onpointermove=e=>{
+ if(drag!==e.pointerId)return;
+ const angle=rimAngle(e);
+ if(angle!==null && lastAngle!==null){
+  const delta=angle-lastAngle;
+  adjust(1,Math.atan2(Math.sin(delta),Math.cos(delta))*180/pi/lockDegrees)
+ }
+ lastAngle=angle
+};
+wheel.onlostpointercapture=wheel.onpointercancel=wheel.onpointerup=e=>{if(drag===e.pointerId){drag=null;relax()}};
+window.onkeydown=e=>{
+ if(e.key===' '&&e.target?.type==='checkbox')return;
+ let keys={ArrowLeft:()=>press(e.key,-1),ArrowRight:()=>press(e.key,1),' ':center,ArrowUp:()=>run(1),ArrowDown:()=>run(-1)};
+ if(Object.prototype.hasOwnProperty.call(keys,e.key)){e.preventDefault();if(!e.repeat)keys[e.key]()}
+};
+window.onkeyup=e=>{release(e.key);if((e.key==='ArrowUp'&&moving===1)||(e.key==='ArrowDown'&&moving===-1))stop()};
+window.onblur=document.onvisibilitychange=()=>{held.clear();drag=null;relax();stop()};start(0);requestAnimationFrame(tick);
+</script></html>
