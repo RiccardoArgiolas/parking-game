@@ -123,21 +123,59 @@ canvas,#dial,#steering,#drive,#panel button{touch-action:none}
  #coach{min-height:92px}
 }
 @media(max-width:366px){#panel #steering button{font-size:12px}#options label{font-size:12px}#options{gap:4px}}
+
+#modes{display:flex;gap:3px;background:#e2e8e2;padding:3px;border-radius:15px;margin-left:12px}
+#modes button{white-space:nowrap;flex:none;border:none;background:transparent;padding:10px 15px;font-size:16px}
+#modes button[aria-pressed=true]{color:white;background:#12675b}
+header{height:auto;min-height:48px}
+.lot{background:#55636b}
+main.learn .lot{background:#233842}
+main.learn #picker,main.learn #drive,main.learn #reset,main.learn #tutorial{display:none}
+main.learn article{margin-top:16px}
+main.learn #panel{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+main.learn #coach,main.learn #dial{width:100%}
+main.learn #dial svg{width:clamp(112px,23vh,216px);max-width:85%}
+main.learn #steering{display:flex;gap:6px;align-items:stretch;width:100%}
+main.learn #steering button{height:72px;font-size:15px}
+main.learn #wheelLabel{min-height:1.4em}
+@media(min-width:781px) and (orientation:landscape){
+ article{height:clamp(395px,calc(92svh - 104px),830px)}
+ main.learn article{height:clamp(395px,calc(93svh - 72px),860px)}
+ #panel:not(.demo){grid-template-areas:"coach coach coach" "steering wheel drive";grid-template-rows:auto auto}
+ #panel #coach{min-height:clamp(118px,18vh,180px)}
+}
+@media(max-width:1000px){#modes{margin-left:0}#modes button{font-size:14px;padding:10px}h1{font-size:22px}}
+@media(max-width:780px){
+ header{flex-wrap:wrap;gap:6px}#modes{order:5;width:100%}#modes button{flex:1}
+ #panel:not(.demo){grid-template-areas:"steering wheel drive" "coach coach coach"}
+ main.learn #panel{display:grid;grid-template-columns:30% 1fr;grid-template-areas:"coach coach" "wheel keys"}
+ main.learn #steering{grid-area:keys;display:grid;grid-template-columns:1fr 1fr}
+ main.learn #steering button{height:56px;font-size:14px}
+ main.learn #steering #straight{height:44px}
+ main.learn #dial svg{max-width:100%;width:115px}
+ main.learn #coach{min-height:80px}
+ main.learn canvas{max-height:46svh}
+ main.learn article{margin-top:6px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ header h1{display:none}header #modes{width:auto;order:0}
+ main.learn canvas{max-height:80svh}
+}
 </style>
-<main><header><h1><b>P</b>Parcheggiamo!</h1><button id="tutorial">Guida</button><button id="reset">↺ Riavvia</button></header>
+<main><header><h1><b>P</b>Parcheggiamo!</h1><div id="modes" role="group" aria-label="Modalità"><button id="parkMode" aria-pressed="true">Parcheggio</button><button id="learnMode" aria-pressed="false">Come si sterza</button></div><button id="tutorial">Guida</button><button id="reset">↺ Riavvia</button></header>
 <div id="picker"><button id="prev" aria-label="Scorri i livelli a sinistra">‹</button><nav aria-label="Esercizi di parcheggio"></nav><button id="more" aria-label="Scorri i livelli a destra">›</button></div><div id="saveNote" role="status"></div>
 <article><section class="lot"><canvas width="1240" height="980" aria-label="Parcheggio visto dall’alto. Parcheggia l’auto gialla nel riquadro verde."></canvas>
-<footer><b>● Traiettorie</b><span>▧ Posto auto</span></footer></section>
+</section>
 <section id="panel"><div id="coach" aria-live="polite"><h2 id="title"></h2><p id="tip"></p></div>
-<div id="options"><label><input id="paths" type="checkbox" checked> Traiettorie</label><label><input id="auto" type="checkbox"> Ritorno automatico</label></div>
+
 <div id="dial"><svg viewBox="-100 -100 200 200" aria-label="Volante. Trascina il bordo per girarlo fino a un giro e mezzo per lato.">
 <circle r="98" fill="#eff3ef"/><g id="rim"><circle r="81" fill="none" stroke="#1b3439" stroke-width="19"/><circle r="86" fill="none" stroke="#465b5e" stroke-width="3"/>
 <path fill="#263e43" d="M-80 -16 Q0 -3 80 -16 V4 Q14 8 12 81 H-12 Q-14 8 -80 4Z"/><circle r="34" fill="#122d31"/><circle r="29" fill="#364f53"/><path d="M-12 5 L0 -5 12 5" stroke="white" fill="none" stroke-width="5"/><rect x="-7" y="-92" width="14" height="22" rx="3" fill="#ffca4f"/></g></svg><div id="wheelLabel"></div><div id="scale" aria-hidden="true"><i id="marker"></i></div></div>
-<div id="lesson"><button id="backStep">‹ Indietro</button><button id="replay">Ripeti</button><button class="go" id="nextStep">Avanti ›</button></div><div class="touchTip">Tieni premute le frecce · ← → sterza · ↑ ↓ muovi l’auto</div>
+<div id="lesson"><button id="backStep">‹ Indietro</button><button id="replay">Ripeti</button><button class="go" id="nextStep">Avanti ›</button></div>
 <div class="row" id="steering"><button id="left"><b>←</b> Sinistra</button><button id="straight">Raddrizza</button><button id="right"><b>→</b> Destra</button></div>
-<small>Il volante resta dove lo lasci. Se è quasi dritto, torna al centro.</small>
+
 <div class="row" id="drive"><button class="go" id="forward"><b>↑</b> Avanti</button><button class="go" id="reverse"><b>↓</b> Retro</button></div></section></article>
-<aside><span>Trascina il volante o usa ← → per sterzare · Spazio per raddrizzare · ↑ ↓ per muoverti<br></span>In auto, controlla sempre tutto intorno e fermati se hai dubbi.</aside></main>
+</main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),pi=Math.PI;
 c.scale(2,2);
@@ -187,7 +225,26 @@ function blocked(q,record=false){
  return hit
  })
 }
-let demo=null,impact=null;
+let demo=null,impact=null,learning=false,exampleTurn=.9;
+const parkingLabel='Parcheggio visto dall’alto. Parcheggia l’auto gialla nel riquadro verde.';
+function changeMode(learn){
+ if(learn===learning)return;
+ if(learn){
+   if(!demo){if(moving)stop();save()}
+   clearInputs();moving=0;demo=null;impact=null;dirty=false;
+   $('#panel').classList.toggle('demo',false);
+   steer=exampleTurn
+ }else exampleTurn=steer;
+ learning=learn;
+ $('main').classList.toggle('learn',learn);
+ $('#parkMode').setAttribute('aria-pressed',!learn);
+ $('#learnMode').setAttribute('aria-pressed',learn);
+ $('canvas').setAttribute('aria-label',learn?'Vista dall’alto delle ruote e delle loro traiettorie':parkingLabel);
+ if(learn)drawSteering();
+ else start(level,true)
+}
+$('#learnMode').onclick=()=>changeMode(true);
+$('#parkMode').onclick=()=>changeMode(false);
 const strip=$('nav');
 const clampScroll=x=>Math.max(0,Math.min(x,strip.scrollWidth-strip.clientWidth));
 function arrows(){
@@ -206,7 +263,7 @@ try{
  names.forEach((_,i)=>done[i]=!!saves[i]?.complete);
 }catch{warn()}
 function save(){
- if(!p||demo)return;
+ if(!p||demo||learning)return;
  saves[level]={...p,steer,gear,complete:!!done[level]};
  try{window.localStorage?.setItem(saveKey,JSON.stringify({active:level,slots:saves}))}catch{warn()}
  dirty=false;saveTime=performance.now()
@@ -277,7 +334,7 @@ function pose(q){c.save();c.translate(q.x,q.y);c.rotate(q.a)}
 function car(){
  pose(p);box(-26,-86,61,116,17,'#16262e77');
  for(let s of [-1,1]){
- for(let y of [0,-66]){c.save();c.translate(s*28,y);if(y)c.rotate(Math.atan(.6*steer));box(-5,-12,10,24,3,'#15222d');c.restore()}
+ for(let y of [0,-66]){c.save();c.translate(s*28,y);if(y)c.rotate(wheelAngle(s,steer));box(-5,-12,10,24,3,'#15222d');c.restore()}
  box(24*s-8,-60,16,8,4,'#ffc347')}
  box(-27,-89,54,112,14,'#dc8525');box(-26,-89,52,108,13,'#ffca4f');
  box(-23,-67,46,71,10,'#203c49');box(-18,-49,36,39,7,'#ffcf57');
@@ -285,7 +342,87 @@ function car(){
  c.fillStyle='#39352d';c.beginPath();c.moveTo(0,-85);c.lineTo(9,-73);c.lineTo(-9,-73);c.fill();
  label('MUSO',0,-54,11,'#ffdf89');label('RETRO',0,2,10,'#95f2fb');c.restore()
 }
+// The same rear-axle curvature as step(). Each front tire is tangent
+// to its own circle around the common instantaneous center of rotation.
+function wheelAngle(side,s){return Math.atan2(66*s,110-side*28*s)}
+function drawSteering(){
+ const s=steer,k=s/110,z=2.28,x=310,y=360;
+ const gold='#ffda77',mint='#84e7dd',white='#f6faf8';
+ box(0,0,620,490,0,'#233842');
+ function line(a,b,color,w,dashes=[]){
+  c.beginPath();c.setLineDash(dashes);c.moveTo(...a);c.lineTo(...b);
+  c.lineWidth=w;c.strokeStyle=color;c.stroke();c.setLineDash([])
+ }
+ for(let i=0;i<620;i+=32)line([i,0],[i,490],'#ffffff0d',1);
+ for(let i=0;i<490;i+=32)line([0,i],[620,i],'#ffffff0d',1);
+ c.save();c.lineCap='round';
+ // Each line starts on the tire center. The arc length parameter
+ // follows the middle of the rear axle, even when going straight.
+ for(const f of [0,66])for(const side of [-1,1]){
+  const r=28*side,col=f?gold:mint;
+  c.beginPath();
+  for(let dist=0;dist<=Math.min(410,2.4/Math.abs(k));dist+=1.5){
+   const t=k*dist;
+   const u=x+z*((k?2*Math.sin(t/2)**2/k:0)+r*Math.cos(t)+f*Math.sin(t));
+   const v=y+z*((k?-Math.sin(t)/k:-dist)+r*Math.sin(t)-f*Math.cos(t));
+   if(!dist)c.moveTo(u,v);else c.lineTo(u,v)
+  }
+  c.strokeStyle=col;c.lineWidth=f?4:3;c.setLineDash(f?[]:[7,7]);c.stroke();c.setLineDash([])
+ }
+ const cx=s?x+z/k:0;
+ if(s){
+  const edge=Math.max(14,Math.min(606,cx));
+  line([x,y],[edge,y],white,2.4,[6,6]);
+  if(edge===cx){dot(cx,y,8,white);dot(cx,y,4,'#233842')}
+  else for(const sign of [-1,1])line([edge,y],[edge-12*Math.sign(s),y+sign*7],white,3);
+  const mid=(edge+x+Math.sign(s)*75)/2;
+  const radius=(4.4/Math.abs(s)).toLocaleString('it-IT',{maximumFractionDigits:1,minimumFractionDigits:1});
+  label('Raggio',mid,y+32,17,'#d7e5ea');label(Math.abs(s)<.044?'oltre 100 m':radius+' m',mid,y+59,23,white)
+ }
+ c.save();c.translate(x,y);c.scale(z,z);
+ box(-33,-90,66,114,15,'#ffce5833');box(-33,-90,66,114,15,'#ffda77b0',1.4);
+ box(-23,-62,46,66,9,'#add9e41a');box(-22,-61,44,65,9,'#e1f4fb55',.9);
+ box(-18,-45,36,35,6,'#ffda7722');
+ for(const side of [-1,1]){box(side*19-7,-88,14,4,2,'#fff2b6');box(side*19-7,18,14,4,2,'#ff846b')}
+ line([0,-80],[0,-72],white,2);line([-4,-77],[0,-81],white,2);line([4,-77],[0,-81],white,2);
+ for(const f of [0,66]){
+  const col=f?gold:mint;
+  line([-28,-f],[28,-f],'#c1d1d2',2);
+  for(const side of [-1,1]){
+   const a=f?wheelAngle(side,s):0;
+   c.save();c.translate(28*side,-f);c.rotate(a);
+   box(-6,-13,12,26,3,'#101e28');box(-6,-13,12,26,3,col,1.4);
+   line([0,8],[0,-8],col,1.4);
+   if(f){
+    line([0,-13],[0,-31],col,1.6);
+    for(const dir of [-1,1])line([0,-31],[dir*3,-26],col,1.6);
+   }
+   c.restore()
+  }
+ }
+ c.restore();dot(x,y,5,white);
+ for(const side of [-1,1]){
+  const a=wheelAngle(side,s);
+  const tx=x+side*28*z+Math.sin(a)*98,ty=y-66*z-Math.cos(a)*98;
+  box(tx-26,ty-16,52,32,10,'#152c36');
+  label(Math.round(Math.abs(a)*180/pi)+'°',tx,ty+7,20,gold)
+ }
+ line([108,465],[144,465],gold,4);label('Ruote anteriori',225,471,18,gold);
+ line([331,465],[367,465],mint,3,[6,5]);label('Ruote posteriori',455,471,18,mint);
+ c.restore();
+ const title=!s?'Ruote dritte':s>0?'Curva a destra':'Curva a sinistra';
+ const tip=!s?'Gira il volante e osserva le ruote gialle. Le ruote posteriori restano dritte.':
+ Math.abs(s)>.93?'La ruota interna sterza di più perché segue una curva più stretta.':
+ Math.abs(s)<.35?'Con le ruote quasi dritte, la curva è ampia e il raggio è grande.':
+ 'Più giri il volante, più le ruote anteriori sterzano. Il raggio diminuisce e la curva si stringe.';
+ if($('#title').textContent!==title)$('#title').textContent=title;
+ if($('#tip').textContent!==tip)$('#tip').textContent=tip;
+ paintWheel(s);
+ ['left','straight','right'].forEach((id,i)=>$('#'+id).setAttribute('aria-pressed',Math.sign(s)===i-1))
+}
+
 function draw(){
+ if(learning){drawSteering();return}
  box(0,0,620,490,0,'#55636b');
  for(let i=0;i<2000;i++)dot((i*177.43)%620,(i*i*3.69)%490,1,'#ffffff0a');
  for(let y of [0,490]){
@@ -304,7 +441,7 @@ function draw(){
  }
  steer=current
  }
- if(!demo&&$('#paths').checked){
+ if(!demo){
  for(const direction of [1,-1]){
    let q=p;
    for(let i=1;i<=19;i++){
@@ -359,7 +496,7 @@ function showStep(index){
  const direction=turn>0?'destra':'sinistra',opposite=turn>0?'sinistra':'destra';
  const action=gear>0?'Vai avanti':'Fai retromarcia';
  const angle=Math.round(Math.abs(length)/110*180/pi);
- const instruction=turn?('Sterza a fondo a '+direction+'. '+action+' e fai una curva di '+angle+'°. '+(gear<0?'Il muso si sposta a '+opposite+'.':'Segui la curva.')):
+ const instruction=turn?('Gira il volante tutto a '+direction+'. '+action+' e fai una curva di '+angle+'°. '+(gear<0?'Il muso si sposta a '+opposite+'.':'Segui la curva.')):
  (from?'Raddrizza le ruote. ':'')+action+(index===route.length-1?' fino al centro del posto e fermati.':' in linea retta fino alla curva.');
  $('#title').textContent='Passo '+(index+1)+' di '+route.length;
  $('#tip').textContent=instruction;
@@ -402,7 +539,7 @@ $('#nextStep').onclick=()=>{
 function update(){
  const turn=steer>0?'destra':'sinistra',drive=gear>0?'Avanti':'Retromarcia';
  let title=won?'Ottimo parcheggio!':inside?'Ci sei!':drive+' · '+(!steer?'Ruote dritte':turn);
- let tip=won?'Puoi uscire e riprovare quando vuoi.':inside?'Lascia il pulsante per fermarti qui.':!steer?(target?'Entra nel riquadro verde in avanti o in retromarcia. Fai tutte le manovre che vuoi.':'Guida liberamente. I puntini gialli mostrano le traiettorie in avanti e in retromarcia.'):gear>0?'Il muso gira a '+turn+'. Le ruote posteriori seguono una curva più stretta.':'La parte posteriore va a '+turn+' e il muso si sposta a '+(steer>0?'sinistra':'destra')+'.';
+ let tip=won?'Puoi uscire e riprovare quando vuoi.':inside?'Lascia il pulsante per fermarti qui.':!steer?(target?'Parcheggia nel riquadro verde, in avanti o in retromarcia.':'Prova a sterzare in avanti e in retromarcia.'):gear>0?'Il muso gira a '+turn+'. Le ruote posteriori seguono una curva più stretta.':'La parte posteriore va a '+turn+' e il muso si sposta a '+(steer>0?'sinistra':'destra')+'.';
  if(cars.length&&!won&&!inside&&!steer)tip=level>=7?extra[level-7][1]:['Parcheggia tra le due auto. Quando sterzi, controlla gli angoli anteriori.','Il posto è più stretto. In retromarcia, controlla dove si sposta il muso.','Parcheggia lungo il marciapiede. Lascia spazio davanti e dietro.'][level-4];
  $('#title').textContent=title;$('#tip').textContent=msg||tip;
  paintWheel(steer);
@@ -410,19 +547,20 @@ function update(){
  $('#forward').classList.toggle('on',moving===1);$('#reverse').classList.toggle('on',moving===-1);draw()
 }
 function stop(){
- if(demo)return;
+ if(demo||learning)return;
  moving=0;won=inside;
  if(won){done[level]=true;menu();arrows()}save()
  update()
 }
 function setWheel(s){
+ if(learning){steer=s;drawSteering();return}
  const changed=Math.sign(steer)!==Math.sign(s);
  steer=s;dirty=true;
  if(changed)update();
  else {paintWheel(s);draw()}
 }
 function run(d){
- if(demo)return;
+ if(demo||learning)return;
  won=false;gear=moving=d;msg='';last=performance.now();update()
 }
 function tick(t){
@@ -460,15 +598,9 @@ function press(id,d){
 function relax(){
  if(held.size || drag!==null || !steer)return;
  if(Math.abs(steer)<=.08) snap ??= {from:steer,elapsed:0};
- else if($('#auto').checked)setWheel(0)
+
 }
 function release(id){if(held.delete(id))relax()}
-$('#auto').onchange=()=>{
- $('small').textContent=$('#auto').checked?'Quando lasci il volante, le ruote si raddrizzano.':'Il volante resta dove lo lasci. Se è quasi dritto, torna al centro.';
- relax();
- $('#auto').blur()
-};
-$('#paths').onchange=()=>{draw();$('#paths').blur()};
 function center(){snap=null;held.clear();drag=null;setWheel(0)}
 $('#straight').onclick=center;
 for(let d of [-1,1]){
@@ -509,12 +641,12 @@ wheel.onpointermove=e=>{
 wheel.onlostpointercapture=wheel.onpointercancel=wheel.onpointerup=e=>{if(drag===e.pointerId){drag=null;relax()}};
 window.onkeydown=e=>{
  if(demo){if(e.key==='Escape')start(level,true);return}
- if(e.key===' '&&e.target?.type==='checkbox')return;
+ if(e.key===' '&&e.target?.tagName==='BUTTON'&&e.target.closest?.('#modes'))return;
  let keys={ArrowLeft:()=>press(e.key,-1),ArrowRight:()=>press(e.key,1),' ':center,ArrowUp:()=>run(1),ArrowDown:()=>run(-1)};
  if(Object.prototype.hasOwnProperty.call(keys,e.key)){e.preventDefault();if(!e.repeat)keys[e.key]()}
 };
 window.onkeyup=e=>{release(e.key);if((e.key==='ArrowUp'&&moving===1)||(e.key==='ArrowDown'&&moving===-1))stop()};
-window.onblur=document.onvisibilitychange=()=>{if(demo)return;held.clear();drag=null;relax();stop()};
+window.onblur=document.onvisibilitychange=()=>{if(demo)return;held.clear();drag=null;relax();if(!learning)stop()};
 window.onpagehide=save;
 let initial=0;
 try{initial=JSON.parse(window.localStorage?.getItem(saveKey)||'{}').active||0}catch{}
