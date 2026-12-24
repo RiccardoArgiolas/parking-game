@@ -161,8 +161,12 @@ main.learn #wheelLabel{min-height:1.4em}
  header h1{display:none}header #modes{width:auto;order:0}
  main.learn canvas{max-height:80svh}
 }
+#panel.demo #lesson button{padding:0 2px;white-space:nowrap;font-size:clamp(13px,1.4vw,16px)}
+#panel.demo #lesson #exitStep{flex:.71;background:#eff3ef}
+#panel.demo #lesson #backStep{flex:1.2}
+@media(max-width:365px){#panel.demo #lesson{display:grid;grid-template-columns:1fr 1fr}}
 </style>
-<main><header><h1><b>P</b>Parcheggiamo!</h1><div id="modes" role="group" aria-label="Modalità"><button id="parkMode" aria-pressed="true">Parcheggio</button><button id="learnMode" aria-pressed="false">Come si sterza</button></div><button id="tutorial">Guida</button><button id="reset">↺ Riavvia</button></header>
+<main><header><h1><b>P</b>Parcheggiamo!</h1><div id="modes" role="group" aria-label="Modalità"><button id="parkMode" aria-pressed="true">Parcheggio</button><button id="learnMode" aria-pressed="false">Come si sterza</button></div><button id="tutorial">Tutorial</button><button id="reset">↺ Riavvia</button></header>
 <div id="picker"><button id="prev" aria-label="Scorri i livelli a sinistra">‹</button><nav aria-label="Esercizi di parcheggio"></nav><button id="more" aria-label="Scorri i livelli a destra">›</button></div><div id="saveNote" role="status"></div>
 <article><section class="lot"><canvas width="1240" height="980" aria-label="Parcheggio visto dall’alto. Parcheggia l’auto gialla nel riquadro verde."></canvas>
 </section>
@@ -171,7 +175,7 @@ main.learn #wheelLabel{min-height:1.4em}
 <div id="dial"><svg viewBox="-100 -100 200 200" aria-label="Volante. Trascina il bordo per girarlo fino a un giro e mezzo per lato.">
 <circle r="98" fill="#eff3ef"/><g id="rim"><circle r="81" fill="none" stroke="#1b3439" stroke-width="19"/><circle r="86" fill="none" stroke="#465b5e" stroke-width="3"/>
 <path fill="#263e43" d="M-80 -16 Q0 -3 80 -16 V4 Q14 8 12 81 H-12 Q-14 8 -80 4Z"/><circle r="34" fill="#122d31"/><circle r="29" fill="#364f53"/><path d="M-12 5 L0 -5 12 5" stroke="white" fill="none" stroke-width="5"/><rect x="-7" y="-92" width="14" height="22" rx="3" fill="#ffca4f"/></g></svg><div id="wheelLabel"></div><div id="scale" aria-hidden="true"><i id="marker"></i></div></div>
-<div id="lesson"><button id="backStep">‹ Indietro</button><button id="replay">Ripeti</button><button class="go" id="nextStep">Avanti ›</button></div>
+<div id="lesson"><button id="backStep">‹ Indietro</button><button id="replay">Ripeti</button><button class="go" id="nextStep">Avanti ›</button><button id="exitStep" aria-label="Esci dal tutorial">Esci</button></div>
 <div class="row" id="steering"><button id="left"><b>←</b> Sinistra</button><button id="straight">Raddrizza</button><button id="right"><b>→</b> Destra</button></div>
 
 <div class="row" id="drive"><button class="go" id="forward"><b>↑</b> Avanti</button><button class="go" id="reverse"><b>↓</b> Retro</button></div></section></article>
@@ -283,7 +287,7 @@ function start(i,restore=false,preview=false){
  impact=null;
  $('#panel').classList.toggle('demo',!!demo);
  $('#tutorial').disabled=i===3;
- $('#tutorial').textContent=demo?'Esci dalla guida':'Guida';
+ $('#tutorial').textContent=demo?'Esci dal tutorial':'Tutorial';
  $('#tutorial').setAttribute('aria-pressed',!!demo);
  $('#reset').hidden=!!demo;
  cars=[];halfWidth=46;level=i;side=(i===2||i===5)?-1:1;gear=(i===0||i===4)?1:-1;clearInputs();won=false;msg='';moving=0;steer=0;
@@ -432,31 +436,10 @@ function draw(){
  if(target){pose(target);box(-halfWidth,-78,halfWidth*2,156,9,won?'#57ce97':'#427d70');box(-halfWidth,-78,halfWidth*2,156,9,'#abffcc',4);
  c.restore();label(won?'✓':'P',target.x,target.y+12,36,'#b4ffda')}
  cars.forEach(drawParked);
- if(demo&&demo.origin){
- const [turn,length]=lessons[level][demo.index];
- const current=steer;steer=turn;
- for(let f=0;f<=1;f+=.055){
- const q=step(demo.origin,length*f);
- dot(...point(q,33),3,'#ffdc89')
- }
- steer=current
- }
- if(!demo){
- for(const direction of [1,-1]){
-   let q=p;
-   for(let i=1;i<=19;i++){
-     q=step(q,direction*9);
-     if(blocked(q))break;
-     const [x,y]=point(q,direction>0?89:-23);
-     if(x<0||x>620||y<30||y>460)break;
-     dot(x,y,i===19?6:3.3,'rgba(255,218,119,0.5)')
-   }
- }
- }
  car()
+ if(impact&&performance.now()-impact.at>=700)impact=null;
  if(impact){
  const u=Math.max(0,(performance.now()-impact.at)/700);
- if(u>=1){impact=null;return}
  c.save();c.globalAlpha=1-u*u;
  pose(impact.v);box(-29,-57,58,114,14,'#ff8368',5);c.restore();
  c.translate(...impact.pos);
@@ -467,6 +450,33 @@ function draw(){
  box(-2,-24-t*29,4,10+6*(i%2),2,i%2?'#ffcd55':'#fff6ce')
  }
  c.restore()
+ }
+ drawGuides()
+}
+function guideDot(x,y,r,color){
+ c.save();c.beginPath();c.arc(x,y,r+.5,0,2*pi);
+ c.strokeStyle='rgba(12,30,38,.44)';c.lineWidth=1.3;c.stroke();c.restore();
+ dot(x,y,r,color)
+}
+function drawGuides(){
+ if(demo&&demo.origin){
+ const [turn,length]=lessons[level][demo.index];
+ const current=steer;steer=turn;
+ for(let f=0;f<=1;f+=.055){
+ const q=step(demo.origin,length*f);
+ guideDot(...point(q,33),3,'#ffdc89')
+ }
+ steer=current
+ }
+ if(!demo){
+ for(const direction of [1,-1]){
+   let q=p;
+   for(let i=1;i<=19;i++){
+     q=step(q,direction*9);
+     const [x,y]=point(q,direction>0?89:-23);
+     guideDot(x,y,i===19?6:3.3,'rgba(255,218,119,0.5)')
+   }
+ }
  }
 }
 let held=new Map(),drag=null,previous=0,inside=false;
@@ -529,6 +539,7 @@ $('#tutorial').onclick=()=>{
  for(const [turn,length] of lessons[level]){demo.points.push(q);steer=turn;q=step(q,length)}
  selectStep(0)
 };
+$('#exitStep').onclick=()=>{if(demo)start(level,true)};
 $('#backStep').onclick=()=>{if(demo?.index)selectStep(demo.index-1)};
 $('#replay').onclick=()=>{if(demo)selectStep(demo.index)};
 $('#nextStep').onclick=()=>{
