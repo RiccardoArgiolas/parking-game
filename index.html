@@ -68,9 +68,18 @@ nav button:last-child{grid-column:span 2}
  small{font-size:clamp(12px,1.28vw,17px)}
  aside{font-size:clamp(12px,1.28vw,16px);margin:1.3vh 0 0}
 }
+
+#picker{display:flex;align-items:center;gap:6px;margin:1.35vh 0}
+#picker nav{display:flex;flex:1;min-width:0;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0;padding:2px}
+#picker nav::-webkit-scrollbar{display:none}
+#picker nav button{scroll-snap-align:start;white-space:nowrap;flex:none;touch-action:pan-x pan-y;min-height:44px;padding:8px 14px;font-size:clamp(14px,1.35vw,17px)}
+#picker>button{flex:none;width:42px;height:44px;font-size:26px;padding:0}
+#picker>button:disabled{opacity:.42}
+#picker button:focus-visible{outline-offset:-3px}
+#saveNote{display:block;color:#9e411b;font-size:13px;text-align:center}
 </style>
 <main><header><h1><b>P</b>Parking Club</h1><button id="reset">↺ Reset</button></header>
-<nav aria-label="Practice layouts"></nav>
+<div id="picker"><button id="prev" aria-label="Scroll levels left">‹</button><nav aria-label="Practice layouts"></nav><button id="more" aria-label="Scroll levels right">›</button></div><div id="saveNote" role="status"></div>
 <article><section class="lot"><canvas width="1240" height="980" aria-label="Overhead parking lot. Park the yellow car inside the mint outline."></canvas>
 <footer><b>● Center paths</b><span>▧ Parking space</span></footer></section>
 <section id="panel"><div id="coach" aria-live="polite"><h2 id="title"></h2><p id="tip"></p></div>
@@ -88,6 +97,8 @@ const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),pi=Math.PI;
 c.scale(2,2);
 let level,side,gear,p,steer,moving,won,msg,target,done=[],last=0;
 const names=['Front right','Back right','Back left','Open lot','Between cars','Tight bay','Parallel'];
+const extra=[["Diagonal row", "Match the angle of the parked cars before entering the bay.", [68, 115, 1], [461.59650045003156, 278.03300858899104, 45.0], 40, [[117, 320], [455, 98], [529.4787514439402, 210.15075759508247, 45.0], [393.714249456123, 345.9152595828996, 45.0]]], ["Back on a slant", "Leave room for the front to swing as you reverse into the angled row.", [495, 113, -1], [189.73720558371176, 344.6691823720255, -60.00000000000001], 39, [[109, 96], [505, 344], [113.52697005068114, 300.6691823720255, -60.00000000000001], [265.94744111674237, 388.6691823720255, -60.00000000000001]]], ["Lane change", "Find the gap between the rows. Straighten before the final approach.", [60, 132, 1], [492.52558883257655, 242.0, 0.0], 38, [[102, 245], [270, 357], [472, 85], [492.52558883257655, 158.0, 0.0], [492.52558883257655, 326.0, 0.0]]], ["Upper curb", "Parallel park on the opposite side. Check both ends of the car.", [469, 207, -1], [309.47441116742345, 96.99999999999999, 0.0], 37, [[94, 97], [458, 97], [239, 335], [457, 335]]], ["Hairpin", "Loop around the middle row to reach the far side.", [70, 124, 1], [176.0, 344.0, 180.0], 37, [[185, 235], [315, 235], [555, 414], [557, 76]]], ["Reverse loop", "The center row blocks a direct approach. Leave space for the nose.", [470, 130, -1], [429.0, 350.0, -180.0], 36, [[339, 240], [470, 240], [65, 90], [64, 406], [548, 350]]], ["Double bend", "Weave between the parked cars and finish in the lower row.", [45, 120, 1], [538.1269837220809, 248.87301627791908, 0.0], 35, [[95, 255], [309, 93], [310, 355], [510, 72], [538.1269837220809, 149.87301627791908, 0.0], [538.1269837220809, 347.8730162779191, 0.0]]], ["Pocket turn", "Turn across the aisle, then change direction to reach the bottom bay.", [64, 272, 1], [364.0, 365.0, -90.0], 34, [[129, 163], [181, 368], [534, 167], [548, 360], [290.0, 365.0, -90.0], [438.0, 365.0, -90.0]]], ["Short parallel", "Use small adjustments to finish parallel to the curb in a shorter gap.", [489, 285, -1], [310.47441116742345, 395.0, 0.0], 33, [[155, 395], [455, 395], [135, 180], [278, 180], [487, 174]]], ["Final squeeze", "Clear the staggered rows and line up with the narrow vertical space.", [490, 93, -1], [128.43650813895954, 361.43650813895954, -90.0], 32, [[495, 213], [268, 65], [376, 307], [515, 375], [57.43650813895954, 361.43650813895954, -90.0], [199.43650813895954, 361.43650813895954, -90.0]]]];
+names.push(...extra.map(e=>e[0]));
 let cars=[],halfWidth=46;
 function parked(x,y,a,tint){cars.push({x,y,a,tint})}
 function drawParked(v){
@@ -105,16 +116,46 @@ function drawParked(v){
  c.restore()
 }
 function blocked(q){
- const [x,y]=point(q,33),sin=Math.sin(q.a),cos=Math.cos(q.a);
+ const [x,y]=point(q,33);
  return cars.some(v=>{
- const dx=v.x-x,dy=v.y-y,sa=Math.abs(sin),ca=Math.abs(cos);
- return Math.abs(dx)<56+56*sa+30*ca && Math.abs(dy)<30+56*ca+30*sa &&
- Math.abs(dx*sin-dy*cos)<56+56*sa+30*ca && Math.abs(dx*cos+dy*sin)<30+56*ca+30*sa
+ const dx=v.x-x,dy=v.y-y,sa=Math.abs(Math.sin(q.a-v.a)),ca=Math.abs(Math.cos(q.a-v.a));
+ const overlap=a=>Math.abs(dx*Math.sin(a)-dy*Math.cos(a))<56+56*ca+30*sa &&
+ Math.abs(dx*Math.cos(a)+dy*Math.sin(a))<30+56*sa+30*ca;
+ return overlap(q.a)&&overlap(v.a)
  })
 }
-names.forEach((name,i)=>{let b=document.createElement('button');b.onclick=()=>start(i);$('nav').append(b)});
-function menu(){[...$('nav').children].forEach((b,i)=>{b.textContent=(done[i]?'✓ ':'')+names[i];b.setAttribute('aria-pressed',level===i)})}
-function start(i){
+const strip=$('nav');
+function arrows(){
+ $('#prev').disabled=strip.scrollLeft<2;
+ $('#more').disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
+}
+strip.onscroll=window.onresize=arrows;
+for(const d of [-1,1])$(d<0?'#prev':'#more').onclick=()=>strip.scrollBy({left:d*strip.clientWidth*.8,behavior:'smooth'});
+const saveKey='parking-club.v1';
+let saves={},dirty=false,saveTime=0;
+function warn(){ $('#saveNote').textContent='Browser storage unavailable. Progress lasts until this tab closes.' }
+try{
+ const data=JSON.parse(window.localStorage?.getItem(saveKey)||'{}');
+ if(data?.slots && typeof data.slots==='object') saves=data.slots;
+ names.forEach((_,i)=>done[i]=!!saves[i]?.complete);
+}catch{warn()}
+function save(){
+ if(!p)return;
+ saves[level]={...p,steer,gear,complete:!!done[level]};
+ try{window.localStorage?.setItem(saveKey,JSON.stringify({active:level,slots:saves}))}catch{warn()}
+ dirty=false;saveTime=performance.now()
+}
+function fitsBay(q){
+ if(!target||Math.abs(Math.cos(q.a-target.a))<=.98)return false;
+ const s=Math.sin(target.a),c=Math.cos(target.a);
+ return [-23,89].every(f=>[-28,28].every(r=>{
+ const [x,y]=point(q,f,r),dx=x-target.x,dy=y-target.y;
+ return Math.abs(dx*s-dy*c)<=78&&Math.abs(dx*c+dy*s)<=halfWidth
+ }))
+}
+names.forEach((name,i)=>{let b=document.createElement('button');b.onclick=()=>{save();start(i,true)};$('nav').append(b)});
+function menu(){[...$('nav').children].forEach((b,i)=>{b.textContent=(done[i]?'✓ ':'')+(i+1)+' · '+names[i];b.setAttribute('aria-pressed',level===i)})}
+function start(i,restore=false){
  cars=[];halfWidth=46;level=i;side=(i===2||i===5)?-1:1;gear=(i===0||i===4)?1:-1;clearInputs();won=false;msg='';moving=0;steer=0;
  p={x:310-side*85,y:gear===1?350:167,a:0};
  target={x:310+side*132,y:p.y-gear*110,a:gear*side*pi/2};
@@ -133,7 +174,23 @@ function start(i){
  p={x:444,y:285,a:pi/2};target={x:310,y:395,a:pi/2};halfWidth=40;
  parked(142,395,pi/2,'#e37e67');parked(478,395,pi/2,'#dde4e3')
  }
- menu();update()
+ if(i>=7){
+ const [,,[x,y,d],[tx,ty,angle],width,row]=extra[i-7];
+ p={x,y,a:pi/2};gear=d;halfWidth=width;target={x:tx,y:ty,a:pi/2+angle*pi/180};
+ row.forEach(([cx,cy,a=0],j)=>parked(cx,cy,pi/2+a*pi/180+(j%2)*pi,['#e37e67','#e1e6e5','#8fb1d9','#a9cdb2','#ad99d0'][j%5]))
+ }
+ const saved=saves[i];
+ if(restore&&saved&&[saved.x,saved.y,saved.a,saved.steer].every(Number.isFinite)&&Math.abs(saved.steer)<=1&&[1,-1].includes(saved.gear)&&!blocked(saved)){
+ p={x:saved.x,y:saved.y,a:saved.a};gear=saved.gear;steer=saved.steer;
+ inside=fitsBay(p);won=inside&&done[i]
+ }
+ menu();update();save();
+ const b=strip.children[i];
+ if(b.offsetLeft!==undefined){
+ const rect=b.getBoundingClientRect(),view=strip.getBoundingClientRect();
+ if(rect.left<view.left||rect.right>view.right)strip.scrollLeft+=rect.left-view.left+(rect.width-view.width)/2
+ }
+ arrows()
 }
 function step(q,d){
  let k=steer/110,a=q.a+k*d;
@@ -194,7 +251,7 @@ function update(){
  const turn=steer>0?'right':'left',drive=gear>0?'Forward':'Reverse';
  let title=won?'Nicely parked!':inside?'Inside the space':drive+' · '+(!steer?'Straight':turn);
  let tip=won?'You can drive out and try again whenever you like.':inside?'Stop here to park.':!steer?(target?'Park in the green space from either direction. Take as many turns as you like.':'Explore the lot. The yellow dots show both forward and reverse paths.'):gear>0?'The front turns '+turn+'. The rear follows a tighter curve.':'The rear curves '+turn+' while the front swings '+(steer>0?'left':'right')+'.';
- if(cars.length&&!won&&!inside&&!steer)tip=['Park between the two cars. Watch the front corners as you turn.','This bay is narrower. Watch the front swing as you back in.','Park alongside the curb between the two cars. Leave room at both ends.'][level-4];
+ if(cars.length&&!won&&!inside&&!steer)tip=level>=7?extra[level-7][1]:['Park between the two cars. Watch the front corners as you turn.','This bay is narrower. Watch the front swing as you back in.','Park alongside the curb between the two cars. Leave room at both ends.'][level-4];
  $('#title').textContent=title;$('#tip').textContent=msg||tip;
  paintWheel(steer);
  ['left','straight','right'].forEach((id,i)=>$('#'+id).setAttribute('aria-pressed',Math.sign(steer)===i-1));
@@ -202,12 +259,12 @@ function update(){
 }
 function stop(){
  moving=0;won=inside;
- if(won){done[level]=true;menu()}
+ if(won){done[level]=true;menu();arrows()}save()
  update()
 }
 function setWheel(s){
  const changed=Math.sign(steer)!==Math.sign(s);
- steer=s;
+ steer=s;dirty=true;
  if(changed)update();
  else {paintWheel(s);draw()}
 }
@@ -231,10 +288,11 @@ function tick(t){
  if(blocked(q)){msg='Close to a parked car. There’s room to adjust and try again.';stop()}
  else if(corners.some(([x,y])=>x<1||x>619||y<31||y>459)){msg='At the edge of the lot. There’s room to go the other way.';stop()}
  else{
- p=q;
- let fits=!!target&&corners.every(([x,y])=>Math.abs(x-target.x)<=78&&Math.abs(y-target.y)<=halfWidth)&&Math.abs(Math.sin(p.a))>.98;
+ p=q;dirty=true;
+ let fits=fitsBay(q);
  if(inside!==fits){inside=fits;update()}else draw()
  }}
+ if(dirty&&t-saveTime>300)save();
  requestAnimationFrame(tick)
 }
 $('#reset').onclick=()=>start(level);
@@ -299,5 +357,9 @@ window.onkeydown=e=>{
  if(Object.prototype.hasOwnProperty.call(keys,e.key)){e.preventDefault();if(!e.repeat)keys[e.key]()}
 };
 window.onkeyup=e=>{release(e.key);if((e.key==='ArrowUp'&&moving===1)||(e.key==='ArrowDown'&&moving===-1))stop()};
-window.onblur=document.onvisibilitychange=()=>{held.clear();drag=null;relax();stop()};start(0);requestAnimationFrame(tick);
+window.onblur=document.onvisibilitychange=()=>{held.clear();drag=null;relax();stop()};
+window.onpagehide=save;
+let initial=0;
+try{initial=JSON.parse(window.localStorage?.getItem(saveKey)||'{}').active||0}catch{}
+start(Number.isInteger(initial)&&initial>=0&&initial<names.length?initial:0,true);requestAnimationFrame(tick);
 </script></html>
