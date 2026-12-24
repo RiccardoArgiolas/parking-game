@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parking Club</title>
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Parcheggiamo!</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{margin:0;background:#f6f5ee;color:#173b36;font:17px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:3vh 20px}header,nav,.row,footer{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}h1{font-size:clamp(23px,4vw,32px);letter-spacing:-1.3px;margin:0}h1 b{display:inline-block;background:#12675b;color:white;border-radius:10px;padding:1px 11px;margin-right:8px}button{font:inherit;font-weight:650;color:inherit;background:white;border:1px solid #cdd9d4;border-radius:13px;padding:11px 8px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:1}button:hover{border-color:#12675b}button:active{transform:translateY(1px)}button[aria-pressed=true],.go{background:#12675b;color:white;border-color:#12675b}nav{margin:20px 0 14px}nav button{font-size:16px}article{display:grid;grid-template-columns:1.75fr 1fr;gap:15px}section{border-radius:22px;overflow:hidden;background:white;box-shadow:0 3px 14px #193e3510}.lot{background:#303e46;display:flex;flex-direction:column;justify-content:center}canvas{width:100%;display:block}footer{color:white;font-size:15px;padding:14px 20px;flex-wrap:wrap}footer b:first-child{color:#ffda77}#panel{display:flex;flex-direction:column;padding:20px;gap:12px;text-align:center;justify-content:space-between}h2{font-size:24px;margin:0 0 5px;letter-spacing:-.7px}p{margin:0;line-height:1.4}#coach{min-height:100px}svg{width:clamp(130px,21vh,196px);display:block;margin:auto;touch-action:none;cursor:grab}small{font-size:14px;color:#51665f}#wheelLabel{font-weight:bold;margin-top:3px}.go{padding:16px 3px;font-size:19px}.go.on{background:#fbd177;color:#153a35}#panel label{font-size:15px;cursor:pointer}input{accent-color:#12675b}#reset{flex:none;padding:8px 14px}aside{text-align:center;font-size:14px;color:#51665f;margin:16px auto}button:focus-visible{outline:4px solid #eb9a32}
 @media(max-width:780px){main{max-width:540px;padding:8px}article{display:block}nav{margin:8px 0;gap:4px}nav button{font-size:13px;padding:7px 2px}footer{padding:7px 12px;font-size:12px}#panel{display:grid;grid-template-columns:29% 1fr;margin-top:8px;gap:7px;padding:10px}#coach,#options{grid-column:1/-1;min-height:0}#dial{grid-row:span 3}svg{width:100%;max-width:124px}h2{font-size:19px;margin:0}body,#wheelLabel{font-size:15px}.go,button{font-size:14px;padding:12px 3px}.row{gap:4px}small{font-size:12px}canvas{max-height:43svh;object-fit:contain}aside{margin:8px 0}}
@@ -99,27 +99,61 @@ nav button:last-child{grid-column:span 2}
  #tutorial,#reset{padding:9px 7px;font-size:13px}
  header{gap:4px}h1{font-size:20px}
 }
+
+html,body{overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
+canvas,#dial,#steering,#drive,#panel button{touch-action:none}
+#picker nav,#picker nav button{touch-action:pan-x}
+#options label{touch-action:pan-y}
+#panel #steering button{font-size:clamp(13px,1.3vw,17px)}
+#panel #straight{font-size:clamp(14px,1.45vw,18px)}
+#coach{height:auto;min-height:110px}
+@media(min-width:781px) and (orientation:landscape){
+ #coach{min-height:clamp(114px,17vh,164px)}
+ #tip{font-size:clamp(14px,1.4vw,19px)}
+ .touchTip{font-size:clamp(13px,1.34vw,18px)}
+ #panel{grid-template-columns:1.35fr 1.03fr .96fr}
+}
+@media(max-width:780px){
+ h1{font-size:clamp(16px,4.7vw,22px)}
+ h1 b{display:none}
+ #panel{grid-template-columns:1.38fr 1fr .95fr}
+ #wheelLabel{line-height:1.18}
+ #panel.demo #lesson button{font-size:14px}
+ #coach{min-height:92px}
+}
+@media(max-width:366px){#panel #steering button{font-size:12px}#options label{font-size:12px}#options{gap:4px}}
 </style>
-<main><header><h1><b>P</b>Parking Club</h1><button id="tutorial">Tutorial</button><button id="reset">↺ Reset</button></header>
-<div id="picker"><button id="prev" aria-label="Scroll levels left">‹</button><nav aria-label="Practice layouts"></nav><button id="more" aria-label="Scroll levels right">›</button></div><div id="saveNote" role="status"></div>
-<article><section class="lot"><canvas width="1240" height="980" aria-label="Overhead parking lot. Park the yellow car inside the mint outline."></canvas>
-<footer><b>● Center paths</b><span>▧ Parking space</span></footer></section>
+<main><header><h1><b>P</b>Parcheggiamo!</h1><button id="tutorial">Guida</button><button id="reset">↺ Riavvia</button></header>
+<div id="picker"><button id="prev" aria-label="Scorri i livelli a sinistra">‹</button><nav aria-label="Esercizi di parcheggio"></nav><button id="more" aria-label="Scorri i livelli a destra">›</button></div><div id="saveNote" role="status"></div>
+<article><section class="lot"><canvas width="1240" height="980" aria-label="Parcheggio visto dall’alto. Parcheggia l’auto gialla nel riquadro verde."></canvas>
+<footer><b>● Traiettorie</b><span>▧ Posto auto</span></footer></section>
 <section id="panel"><div id="coach" aria-live="polite"><h2 id="title"></h2><p id="tip"></p></div>
-<div id="options"><label><input id="paths" type="checkbox" checked> Center paths</label><label><input id="auto" type="checkbox"> Auto-center steering</label></div>
-<div id="dial"><svg viewBox="-100 -100 200 200" aria-label="Steering wheel. Drag around the rim up to one and a half turns each way.">
+<div id="options"><label><input id="paths" type="checkbox" checked> Traiettorie</label><label><input id="auto" type="checkbox"> Ritorno automatico</label></div>
+<div id="dial"><svg viewBox="-100 -100 200 200" aria-label="Volante. Trascina il bordo per girarlo fino a un giro e mezzo per lato.">
 <circle r="98" fill="#eff3ef"/><g id="rim"><circle r="81" fill="none" stroke="#1b3439" stroke-width="19"/><circle r="86" fill="none" stroke="#465b5e" stroke-width="3"/>
 <path fill="#263e43" d="M-80 -16 Q0 -3 80 -16 V4 Q14 8 12 81 H-12 Q-14 8 -80 4Z"/><circle r="34" fill="#122d31"/><circle r="29" fill="#364f53"/><path d="M-12 5 L0 -5 12 5" stroke="white" fill="none" stroke-width="5"/><rect x="-7" y="-92" width="14" height="22" rx="3" fill="#ffca4f"/></g></svg><div id="wheelLabel"></div><div id="scale" aria-hidden="true"><i id="marker"></i></div></div>
-<div id="lesson"><button id="backStep">‹ Back</button><button id="replay">Replay</button><button class="go" id="nextStep">Next ›</button></div><div class="touchTip">Hold ← or → to steer and ↑ or ↓ to drive</div>
-<div class="row" id="steering"><button id="left"><b>←</b> Left</button><button id="straight">Center</button><button id="right"><b>→</b> Right</button></div>
-<small>Release near center to straighten · Other angles hold</small>
-<div class="row" id="drive"><button class="go" id="forward"><b>↑</b> Forward</button><button class="go" id="reverse"><b>↓</b> Reverse</button></div></section></article>
-<aside><span>Drag around the rim or hold ← → to steer · 1½ turns each way · Space to center &nbsp;·&nbsp; ↑ ↓ drive<br></span>Steering practice only. In a real car, check all around you and stop if unsure.</aside></main>
+<div id="lesson"><button id="backStep">‹ Indietro</button><button id="replay">Ripeti</button><button class="go" id="nextStep">Avanti ›</button></div><div class="touchTip">Tieni premute le frecce · ← → sterza · ↑ ↓ muovi l’auto</div>
+<div class="row" id="steering"><button id="left"><b>←</b> Sinistra</button><button id="straight">Raddrizza</button><button id="right"><b>→</b> Destra</button></div>
+<small>Il volante resta dove lo lasci. Se è quasi dritto, torna al centro.</small>
+<div class="row" id="drive"><button class="go" id="forward"><b>↑</b> Avanti</button><button class="go" id="reverse"><b>↓</b> Retro</button></div></section></article>
+<aside><span>Trascina il volante o usa ← → per sterzare · Spazio per raddrizzare · ↑ ↓ per muoverti<br></span>In auto, controlla sempre tutto intorno e fermati se hai dubbi.</aside></main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),pi=Math.PI;
 c.scale(2,2);
+// Keep simultaneous steering and driving touches independent on Safari.
+for(const type of ['gesturestart','gesturechange','gestureend','dblclick','contextmenu','dragstart']){
+ document.addEventListener?.(type,e=>e.preventDefault(),{passive:false});
+}
+document.addEventListener?.('touchmove',e=>{
+ if(e.touches.length>1&&e.cancelable)e.preventDefault()
+},{passive:false});
+document.addEventListener?.('wheel',e=>{
+ if(e.ctrlKey&&e.cancelable)e.preventDefault()
+},{passive:false});
 let level,side,gear,p,steer,moving,won,msg,target,done=[],last=0;
-const names=['Front right','Back right','Back left','Open lot','Between cars','Tight bay','Parallel'];
-const extra=[["Diagonal row", "Match the angle of the parked cars before entering the bay.", [68, 115, 1], [461.59650045003156, 278.03300858899104, 45.0], 40, [[117, 320], [455, 98], [529.4787514439402, 210.15075759508247, 45.0], [393.714249456123, 345.9152595828996, 45.0]]], ["Back on a slant", "Leave room for the front to swing as you reverse into the angled row.", [495, 113, -1], [189.73720558371176, 344.6691823720255, -60.00000000000001], 39, [[109, 96], [505, 344], [113.52697005068114, 300.6691823720255, -60.00000000000001], [265.94744111674237, 388.6691823720255, -60.00000000000001]]], ["Lane change", "Find the gap between the rows. Straighten before the final approach.", [60, 132, 1], [492.52558883257655, 242.0, 0.0], 38, [[102, 245], [270, 357], [472, 85], [492.52558883257655, 158.0, 0.0], [492.52558883257655, 326.0, 0.0]]], ["Upper curb", "Parallel park on the opposite side. Check both ends of the car.", [469, 207, -1], [309.47441116742345, 96.99999999999999, 0.0], 37, [[94, 97], [458, 97], [239, 335], [457, 335]]], ["Hairpin", "Loop around the middle row to reach the far side.", [70, 124, 1], [176.0, 344.0, 180.0], 37, [[185, 235], [315, 235], [555, 414], [557, 76]]], ["Reverse loop", "The center row blocks a direct approach. Leave space for the nose.", [470, 130, -1], [429.0, 350.0, -180.0], 36, [[339, 240], [470, 240], [65, 90], [64, 406], [548, 350]]], ["Double bend", "Weave between the parked cars and finish in the lower row.", [45, 120, 1], [538.1269837220809, 248.87301627791908, 0.0], 35, [[95, 255], [309, 93], [310, 355], [510, 72], [538.1269837220809, 149.87301627791908, 0.0], [538.1269837220809, 347.8730162779191, 0.0]]], ["Pocket turn", "Turn across the aisle, then change direction to reach the bottom bay.", [64, 272, 1], [364.0, 365.0, -90.0], 34, [[129, 163], [181, 368], [534, 167], [548, 360], [290.0, 365.0, -90.0], [438.0, 365.0, -90.0]]], ["Short parallel", "Use small adjustments to finish parallel to the curb in a shorter gap.", [489, 285, -1], [310.47441116742345, 395.0, 0.0], 33, [[155, 395], [455, 395], [135, 180], [278, 180], [487, 174]]], ["Final squeeze", "Clear the staggered rows and line up with the narrow vertical space.", [490, 93, -1], [128.43650813895954, 361.43650813895954, -90.0], 32, [[495, 213], [268, 65], [376, 307], [515, 375], [57.43650813895954, 361.43650813895954, -90.0], [199.43650813895954, 361.43650813895954, -90.0]]]];
+const names=['Avanti a destra','Retro a destra','Retro a sinistra','Guida libera','Tra due auto','Posto stretto','In parallelo'];
+const extra=[["A spina di pesce", "Prima di entrare, mettiti in parallelo con le auto in sosta.", [68, 115, 1], [461.59650045003156, 278.03300858899104, 45.0], 40, [[117, 320], [455, 98], [529.4787514439402, 210.15075759508247, 45.0], [393.714249456123, 345.9152595828996, 45.0]]], ["In diagonale in retro", "In retromarcia, lascia spazio al muso per girare verso l’esterno.", [495, 113, -1], [189.73720558371176, 344.6691823720255, -60.00000000000001], 39, [[109, 96], [505, 344], [113.52697005068114, 300.6691823720255, -60.00000000000001], [265.94744111674237, 388.6691823720255, -60.00000000000001]]], ["Cambio di corsia", "Passa tra le due file di auto. Raddrizza le ruote prima di entrare.", [60, 132, 1], [492.52558883257655, 242.0, 0.0], 38, [[102, 245], [270, 357], [472, 85], [492.52558883257655, 158.0, 0.0], [492.52558883257655, 326.0, 0.0]]], ["Lungo il marciapiede", "Parcheggia in parallelo sul lato opposto. Controlla lo spazio davanti e dietro.", [469, 207, -1], [309.47441116742345, 96.99999999999999, 0.0], 37, [[94, 97], [458, 97], [239, 335], [457, 335]]], ["Tornante", "Gira intorno alla fila centrale per raggiungere il posto dall’altra parte.", [70, 124, 1], [176.0, 344.0, 180.0], 37, [[185, 235], [315, 235], [555, 414], [557, 76]]], ["Tornante in retro", "Aggira la fila centrale in retromarcia. Lascia spazio al muso dell’auto.", [470, 130, -1], [429.0, 350.0, -180.0], 36, [[339, 240], [470, 240], [65, 90], [64, 406], [548, 350]]], ["Doppia curva", "Passa tra le auto in sosta e parcheggia nella fila in basso.", [45, 120, 1], [538.1269837220809, 248.87301627791908, 0.0], 35, [[95, 255], [309, 93], [310, 355], [510, 72], [538.1269837220809, 149.87301627791908, 0.0], [538.1269837220809, 347.8730162779191, 0.0]]], ["Cambio di marcia", "Svolta nella corsia, poi fai retromarcia verso il posto in basso.", [64, 272, 1], [364.0, 365.0, -90.0], 34, [[129, 163], [181, 368], [534, 167], [548, 360], [290.0, 365.0, -90.0], [438.0, 365.0, -90.0]]], ["Poco spazio", "Parcheggia lungo il marciapiede con piccole correzioni.", [489, 285, -1], [310.47441116742345, 395.0, 0.0], 33, [[155, 395], [455, 395], [135, 180], [278, 180], [487, 174]]], ["Ultima sfida", "Supera le file sfalsate e allineati con il posto stretto in verticale.", [490, 93, -1], [128.43650813895954, 361.43650813895954, -90.0], 32, [[495, 213], [268, 65], [376, 307], [515, 375], [57.43650813895954, 361.43650813895954, -90.0], [199.43650813895954, 361.43650813895954, -90.0]]]];
 names.push(...extra.map(e=>e[0]));
 let cars=[],halfWidth=46;
 function parked(x,y,a,tint){cars.push({x,y,a,tint})}
@@ -165,7 +199,7 @@ strip.onscroll=window.onresize=arrows;
 for(const d of [-1,1])$(d<0?'#prev':'#more').onclick=()=>strip.scrollTo({left:clampScroll(strip.scrollLeft+d*strip.clientWidth*.8),behavior:'smooth'});
 const saveKey='parking-club.v1';
 let saves={},dirty=false,saveTime=0;
-function warn(){ $('#saveNote').textContent='Browser storage unavailable. Progress lasts until this tab closes.' }
+function warn(){ $('#saveNote').textContent='Salvataggio non disponibile. Se chiudi questa scheda, perderai i progressi.' }
 try{
  const data=JSON.parse(window.localStorage?.getItem(saveKey)||'{}');
  if(data?.slots && typeof data.slots==='object') saves=data.slots;
@@ -186,13 +220,13 @@ function fitsBay(q){
  }))
 }
 names.forEach((name,i)=>{let b=document.createElement('button');b.onclick=()=>{save();start(i,true)};$('nav').append(b)});
-function menu(){[...$('nav').children].forEach((b,i)=>{b.textContent=(i+1)+' · '+names[i];b.classList.toggle('complete',!!done[i]);b.setAttribute('aria-label',b.textContent+(done[i]?', completed':''));b.setAttribute('aria-pressed',level===i)})}
+function menu(){[...$('nav').children].forEach((b,i)=>{b.textContent=(i+1)+' · '+names[i];b.classList.toggle('complete',!!done[i]);b.setAttribute('aria-label',b.textContent+(done[i]?', completato':''));b.setAttribute('aria-pressed',level===i)})}
 function start(i,restore=false,preview=false){
  if(!preview)demo=null;
  impact=null;
  $('#panel').classList.toggle('demo',!!demo);
  $('#tutorial').disabled=i===3;
- $('#tutorial').textContent=demo?'Exit tutorial':'Tutorial';
+ $('#tutorial').textContent=demo?'Esci dalla guida':'Guida';
  $('#tutorial').setAttribute('aria-pressed',!!demo);
  $('#reset').hidden=!!demo;
  cars=[];halfWidth=46;level=i;side=(i===2||i===5)?-1:1;gear=(i===0||i===4)?1:-1;clearInputs();won=false;msg='';moving=0;steer=0;
@@ -249,7 +283,7 @@ function car(){
  box(-23,-67,46,71,10,'#203c49');box(-18,-49,36,39,7,'#ffcf57');
  for(let s of [-1,1]){box(s*16-7,-87,14,6,3,'#fffada');box(s*16-7,14,14,6,3,'#e34739')}
  c.fillStyle='#39352d';c.beginPath();c.moveTo(0,-85);c.lineTo(9,-73);c.lineTo(-9,-73);c.fill();
- label('FRONT',0,-54,11,'#ffdf89');label('REAR',0,2,11,'#95f2fb');c.restore()
+ label('MUSO',0,-54,11,'#ffdf89');label('RETRO',0,2,10,'#95f2fb');c.restore()
 }
 function draw(){
  box(0,0,620,490,0,'#55636b');
@@ -307,7 +341,7 @@ function paintWheel(s){
  $('#rim').setAttribute('transform','rotate('+degrees+')');
  $('#marker').style.left=(50+s*50)+'%';
  const turns=Math.abs(degrees)/360;
- $('#wheelLabel').textContent=s?(s>0?'Right':'Left')+' · '+turns.toFixed(2)+(turns.toFixed(2)==='1.00'?' turn':' turns'):'Straight';
+ $('#wheelLabel').textContent=s?(s>0?'Destra':'Sinistra')+' · '+turns.toFixed(2).replace('.',',')+(turns.toFixed(2)==='1.00'?' giro':' giri'):'Ruote dritte';
 }
 const quarter=55*pi,third=quarter*2/3;
 const lessons=[
@@ -322,15 +356,15 @@ function showStep(index){
  const from=route[index-1]?.[0]||0;
  d.duration=900*Math.abs(from-turn);
  d.origin=d.points[index];p=d.origin;steer=from;gear=Math.sign(length);won=false;
- const direction=turn>0?'right':'left',opposite=turn>0?'left':'right';
- const action=gear>0?'Drive forward':'Reverse';
+ const direction=turn>0?'destra':'sinistra',opposite=turn>0?'sinistra':'destra';
+ const action=gear>0?'Vai avanti':'Fai retromarcia';
  const angle=Math.round(Math.abs(length)/110*180/pi);
- const instruction=turn?('Turn fully '+direction+'. '+action+' through '+angle+'°. '+(gear<0?'Watch the nose swing '+opposite+'.':'Follow the curve.')):
- (from?'Center the wheel. ':'')+action+(index===route.length-1?' straight into the space and stop.':' straight to the next turn.');
- $('#title').textContent='Step '+(index+1)+' of '+route.length;
+ const instruction=turn?('Sterza a fondo a '+direction+'. '+action+' e fai una curva di '+angle+'°. '+(gear<0?'Il muso si sposta a '+opposite+'.':'Segui la curva.')):
+ (from?'Raddrizza le ruote. ':'')+action+(index===route.length-1?' fino al centro del posto e fermati.':' in linea retta fino alla curva.');
+ $('#title').textContent='Passo '+(index+1)+' di '+route.length;
  $('#tip').textContent=instruction;
  $('#backStep').disabled=index===0;
- $('#nextStep').textContent=index===route.length-1?'Practice':'Next ›';
+ $('#nextStep').textContent=index===route.length-1?'Prova tu':'Avanti ›';
  $('#nextStep').disabled=true;
  paintWheel(steer);draw()
 }
@@ -345,7 +379,7 @@ function playStep(dt){
  if(progress===1){
  d.finished=true;$('#nextStep').disabled=false;
  won=d.index===route.length-1&&fitsBay(p);
- if(won)$('#title').textContent='Parked · '+route.length+' of '+route.length
+ if(won)$('#title').textContent='Parcheggio riuscito · '+route.length+' di '+route.length
  }
  paintWheel(steer);draw()
 }
@@ -366,10 +400,10 @@ $('#nextStep').onclick=()=>{
  else selectStep(demo.index+1)
 };
 function update(){
- const turn=steer>0?'right':'left',drive=gear>0?'Forward':'Reverse';
- let title=won?'Nicely parked!':inside?'Inside the space':drive+' · '+(!steer?'Straight':turn);
- let tip=won?'You can drive out and try again whenever you like.':inside?'Stop here to park.':!steer?(target?'Park in the green space from either direction. Take as many turns as you like.':'Explore the lot. The yellow dots show both forward and reverse paths.'):gear>0?'The front turns '+turn+'. The rear follows a tighter curve.':'The rear curves '+turn+' while the front swings '+(steer>0?'left':'right')+'.';
- if(cars.length&&!won&&!inside&&!steer)tip=level>=7?extra[level-7][1]:['Park between the two cars. Watch the front corners as you turn.','This bay is narrower. Watch the front swing as you back in.','Park alongside the curb between the two cars. Leave room at both ends.'][level-4];
+ const turn=steer>0?'destra':'sinistra',drive=gear>0?'Avanti':'Retromarcia';
+ let title=won?'Ottimo parcheggio!':inside?'Ci sei!':drive+' · '+(!steer?'Ruote dritte':turn);
+ let tip=won?'Puoi uscire e riprovare quando vuoi.':inside?'Lascia il pulsante per fermarti qui.':!steer?(target?'Entra nel riquadro verde in avanti o in retromarcia. Fai tutte le manovre che vuoi.':'Guida liberamente. I puntini gialli mostrano le traiettorie in avanti e in retromarcia.'):gear>0?'Il muso gira a '+turn+'. Le ruote posteriori seguono una curva più stretta.':'La parte posteriore va a '+turn+' e il muso si sposta a '+(steer>0?'sinistra':'destra')+'.';
+ if(cars.length&&!won&&!inside&&!steer)tip=level>=7?extra[level-7][1]:['Parcheggia tra le due auto. Quando sterzi, controlla gli angoli anteriori.','Il posto è più stretto. In retromarcia, controlla dove si sposta il muso.','Parcheggia lungo il marciapiede. Lascia spazio davanti e dietro.'][level-4];
  $('#title').textContent=title;$('#tip').textContent=msg||tip;
  paintWheel(steer);
  ['left','straight','right'].forEach((id,i)=>$('#'+id).setAttribute('aria-pressed',Math.sign(steer)===i-1));
@@ -407,8 +441,8 @@ function tick(t){
  let distance=Math.min(0.05,Math.max(0,(t-last)/1000))*56;last=t;
  let q=step(p,moving*distance);
  let corners=[-23,89].flatMap(f=>[-28,28].map(r=>point(q,f,r)));
- if(blocked(q,true)){msg='You bumped a parked car. Move away slowly and try again.';inside=false;stop()}
- else if(corners.some(([x,y])=>x<1||x>619||y<31||y>459)){msg='At the edge of the lot. There’s room to go the other way.';stop()}
+ if(blocked(q,true)){msg='Hai urtato un’auto. Allontanati piano e riprova.';inside=false;stop()}
+ else if(corners.some(([x,y])=>x<1||x>619||y<31||y>459)){msg='Sei al limite del parcheggio. Prova a muoverti nel verso opposto.';stop()}
  else{
  p=q;dirty=true;
  let fits=fitsBay(q);
@@ -430,7 +464,7 @@ function relax(){
 }
 function release(id){if(held.delete(id))relax()}
 $('#auto').onchange=()=>{
- $('small').textContent=$('#auto').checked?'Release steering to straighten the wheels':'Release near center to straighten · Other angles hold';
+ $('small').textContent=$('#auto').checked?'Quando lasci il volante, le ruote si raddrizzano.':'Il volante resta dove lo lasci. Se è quasi dritto, torna al centro.';
  relax();
  $('#auto').blur()
 };
