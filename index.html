@@ -77,8 +77,30 @@ nav button:last-child{grid-column:span 2}
 #picker>button:disabled{opacity:.42}
 #picker button:focus-visible{outline-offset:-3px}
 #saveNote{display:block;color:#9e411b;font-size:13px;text-align:center}
+
+#picker nav{overscroll-behavior-x:none;scroll-snap-type:none;justify-content:flex-start;overflow-anchor:none}
+#picker nav button.complete::before{content:"✓";display:inline-grid;place-items:center;background:#d3f6dd;color:#105136;width:1.35em;height:1.35em;border-radius:50%;margin-right:6px;font-weight:900}
+#tutorial{margin-left:auto;flex:none;padding:8px 14px}
+#tutorial:disabled{opacity:.45}
+#lesson{display:none}
+#panel.demo #drive,#panel.demo #steering,#panel.demo .touchTip,#panel.demo small,#panel.demo #options{display:none}
+#panel.demo #dial{pointer-events:none}
+#panel.demo #lesson{display:flex;gap:6px;width:100%;grid-column:1/-1}
+#panel.demo #lesson button{height:50px;min-width:0;font-size:15px}
+#lesson button:disabled{opacity:.45}
+#panel.demo{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+#panel.demo #coach{width:100%}
+#panel.demo #dial{width:100%}
+#panel.demo svg{width:clamp(100px,21vh,196px)}
+@media(max-width:780px) and (orientation:portrait){
+ #panel.demo{display:grid;grid-template-columns:26% 1fr;grid-template-areas:"wheel coach" "lesson lesson"}
+ #panel.demo #lesson{grid-area:lesson}
+ #panel.demo svg{width:100%}
+ #tutorial,#reset{padding:9px 7px;font-size:13px}
+ header{gap:4px}h1{font-size:20px}
+}
 </style>
-<main><header><h1><b>P</b>Parking Club</h1><button id="reset">↺ Reset</button></header>
+<main><header><h1><b>P</b>Parking Club</h1><button id="tutorial">Tutorial</button><button id="reset">↺ Reset</button></header>
 <div id="picker"><button id="prev" aria-label="Scroll levels left">‹</button><nav aria-label="Practice layouts"></nav><button id="more" aria-label="Scroll levels right">›</button></div><div id="saveNote" role="status"></div>
 <article><section class="lot"><canvas width="1240" height="980" aria-label="Overhead parking lot. Park the yellow car inside the mint outline."></canvas>
 <footer><b>● Center paths</b><span>▧ Parking space</span></footer></section>
@@ -87,7 +109,7 @@ nav button:last-child{grid-column:span 2}
 <div id="dial"><svg viewBox="-100 -100 200 200" aria-label="Steering wheel. Drag around the rim up to one and a half turns each way.">
 <circle r="98" fill="#eff3ef"/><g id="rim"><circle r="81" fill="none" stroke="#1b3439" stroke-width="19"/><circle r="86" fill="none" stroke="#465b5e" stroke-width="3"/>
 <path fill="#263e43" d="M-80 -16 Q0 -3 80 -16 V4 Q14 8 12 81 H-12 Q-14 8 -80 4Z"/><circle r="34" fill="#122d31"/><circle r="29" fill="#364f53"/><path d="M-12 5 L0 -5 12 5" stroke="white" fill="none" stroke-width="5"/><rect x="-7" y="-92" width="14" height="22" rx="3" fill="#ffca4f"/></g></svg><div id="wheelLabel"></div><div id="scale" aria-hidden="true"><i id="marker"></i></div></div>
-<div class="touchTip">Hold ← or → to steer and ↑ or ↓ to drive</div>
+<div id="lesson"><button id="backStep">‹ Back</button><button id="replay">Replay</button><button class="go" id="nextStep">Next ›</button></div><div class="touchTip">Hold ← or → to steer and ↑ or ↓ to drive</div>
 <div class="row" id="steering"><button id="left"><b>←</b> Left</button><button id="straight">Center</button><button id="right"><b>→</b> Right</button></div>
 <small>Release near center to straighten · Other angles hold</small>
 <div class="row" id="drive"><button class="go" id="forward"><b>↑</b> Forward</button><button class="go" id="reverse"><b>↓</b> Reverse</button></div></section></article>
@@ -115,22 +137,32 @@ function drawParked(v){
  }
  c.restore()
 }
-function blocked(q){
+function blocked(q,record=false){
  const [x,y]=point(q,33);
  return cars.some(v=>{
  const dx=v.x-x,dy=v.y-y,sa=Math.abs(Math.sin(q.a-v.a)),ca=Math.abs(Math.cos(q.a-v.a));
  const overlap=a=>Math.abs(dx*Math.sin(a)-dy*Math.cos(a))<56+56*ca+30*sa &&
  Math.abs(dx*Math.cos(a)+dy*Math.sin(a))<30+56*sa+30*ca;
- return overlap(q.a)&&overlap(v.a)
+ const hit=overlap(q.a)&&overlap(v.a);
+ if(hit&&record){
+  const front=(v.x-x)*Math.sin(q.a)-(v.y-y)*Math.cos(q.a);
+  const side=(v.x-x)*Math.cos(q.a)+(v.y-y)*Math.sin(q.a);
+  const scale=Math.max(Math.abs(front)/56,Math.abs(side)/30,1);
+  impact={at:performance.now(),pos:point(q,33+front/scale,side/scale),v}
+ }
+ return hit
  })
 }
+let demo=null,impact=null;
 const strip=$('nav');
+const clampScroll=x=>Math.max(0,Math.min(x,strip.scrollWidth-strip.clientWidth));
 function arrows(){
+ if(strip.scrollLeft<0||strip.scrollLeft>strip.scrollWidth-strip.clientWidth)strip.scrollLeft=clampScroll(strip.scrollLeft);
  $('#prev').disabled=strip.scrollLeft<2;
  $('#more').disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
 }
 strip.onscroll=window.onresize=arrows;
-for(const d of [-1,1])$(d<0?'#prev':'#more').onclick=()=>strip.scrollBy({left:d*strip.clientWidth*.8,behavior:'smooth'});
+for(const d of [-1,1])$(d<0?'#prev':'#more').onclick=()=>strip.scrollTo({left:clampScroll(strip.scrollLeft+d*strip.clientWidth*.8),behavior:'smooth'});
 const saveKey='parking-club.v1';
 let saves={},dirty=false,saveTime=0;
 function warn(){ $('#saveNote').textContent='Browser storage unavailable. Progress lasts until this tab closes.' }
@@ -140,7 +172,7 @@ try{
  names.forEach((_,i)=>done[i]=!!saves[i]?.complete);
 }catch{warn()}
 function save(){
- if(!p)return;
+ if(!p||demo)return;
  saves[level]={...p,steer,gear,complete:!!done[level]};
  try{window.localStorage?.setItem(saveKey,JSON.stringify({active:level,slots:saves}))}catch{warn()}
  dirty=false;saveTime=performance.now()
@@ -154,8 +186,15 @@ function fitsBay(q){
  }))
 }
 names.forEach((name,i)=>{let b=document.createElement('button');b.onclick=()=>{save();start(i,true)};$('nav').append(b)});
-function menu(){[...$('nav').children].forEach((b,i)=>{b.textContent=(done[i]?'✓ ':'')+(i+1)+' · '+names[i];b.setAttribute('aria-pressed',level===i)})}
-function start(i,restore=false){
+function menu(){[...$('nav').children].forEach((b,i)=>{b.textContent=(i+1)+' · '+names[i];b.classList.toggle('complete',!!done[i]);b.setAttribute('aria-label',b.textContent+(done[i]?', completed':''));b.setAttribute('aria-pressed',level===i)})}
+function start(i,restore=false,preview=false){
+ if(!preview)demo=null;
+ impact=null;
+ $('#panel').classList.toggle('demo',!!demo);
+ $('#tutorial').disabled=i===3;
+ $('#tutorial').textContent=demo?'Exit tutorial':'Tutorial';
+ $('#tutorial').setAttribute('aria-pressed',!!demo);
+ $('#reset').hidden=!!demo;
  cars=[];halfWidth=46;level=i;side=(i===2||i===5)?-1:1;gear=(i===0||i===4)?1:-1;clearInputs();won=false;msg='';moving=0;steer=0;
  p={x:310-side*85,y:gear===1?350:167,a:0};
  target={x:310+side*132,y:p.y-gear*110,a:gear*side*pi/2};
@@ -188,7 +227,7 @@ function start(i,restore=false){
  const b=strip.children[i];
  if(b.offsetLeft!==undefined){
  const rect=b.getBoundingClientRect(),view=strip.getBoundingClientRect();
- if(rect.left<view.left||rect.right>view.right)strip.scrollLeft+=rect.left-view.left+(rect.width-view.width)/2
+ if(rect.left<view.left||rect.right>view.right)strip.scrollLeft=clampScroll(strip.scrollLeft+(rect.left<view.left?rect.left-view.left:rect.right-view.right))
  }
  arrows()
 }
@@ -222,7 +261,16 @@ function draw(){
  if(target){pose(target);box(-halfWidth,-78,halfWidth*2,156,9,won?'#57ce97':'#427d70');box(-halfWidth,-78,halfWidth*2,156,9,'#abffcc',4);
  c.restore();label(won?'✓':'P',target.x,target.y+12,36,'#b4ffda')}
  cars.forEach(drawParked);
- if($('#paths').checked){
+ if(demo&&demo.origin){
+ const [turn,length]=lessons[level][demo.index];
+ const current=steer;steer=turn;
+ for(let f=0;f<=1;f+=.055){
+ const q=step(demo.origin,length*f);
+ dot(...point(q,33),3,'#ffdc89')
+ }
+ steer=current
+ }
+ if(!demo&&$('#paths').checked){
  for(const direction of [1,-1]){
    let q=p;
    for(let i=1;i<=19;i++){
@@ -235,6 +283,20 @@ function draw(){
  }
  }
  car()
+ if(impact){
+ const u=Math.max(0,(performance.now()-impact.at)/700);
+ if(u>=1){impact=null;return}
+ c.save();c.globalAlpha=1-u*u;
+ pose(impact.v);box(-29,-57,58,114,14,'#ff8368',5);c.restore();
+ c.translate(...impact.pos);
+ const t=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0.45:u;
+ dot(0,0,13,'#c23b20');label('!',0,7,21,'white');
+ for(let i=0;i<10;i++){
+ c.rotate(pi/5);
+ box(-2,-24-t*29,4,10+6*(i%2),2,i%2?'#ffcd55':'#fff6ce')
+ }
+ c.restore()
+ }
 }
 let held=new Map(),drag=null,previous=0,inside=false;
 let snap=null;
@@ -247,6 +309,62 @@ function paintWheel(s){
  const turns=Math.abs(degrees)/360;
  $('#wheelLabel').textContent=s?(s>0?'Right':'Left')+' · '+turns.toFixed(2)+(turns.toFixed(2)==='1.00'?' turn':' turns'):'Straight';
 }
+const quarter=55*pi,third=quarter*2/3;
+const lessons=[
+ [[1,quarter],[0,74]],[[1,-quarter],[0,-140]],[[-1,-quarter],[0,-140]],null,
+ [[1,quarter],[0,74]],[[-1,-quarter],[0,-140]],[[1,-third],[-1,-third],[0,23]],
+ ...[[[0, 185], [1, 86.39379797371932], [0, 152]], [[0, -108], [1, -115.19173063162576], [0, -237]], [[0, 74], [1, 115.19173063162576], [-1, 115.19173063162576], [0, 135]], [[0, -35], [-1, -115.19173063162576], [1, -115.19173063162576], [0, 33]], [[0, 291], [1, 345.57519189487726], [0, 152]], [[0, -194], [1, -345.57519189487726], [0, -186]], [[0, 65], [1, 86.39379797371932], [-1, 86.39379797371932], [0, 39], [1, 86.39379797371932], [-1, 86.39379797371932], [0, 45]], [[0, 190], [-1, 172.78759594743863], [0, -236]], [[0, -59], [1, -115.19173063162576], [-1, -115.19173063162576], [0, 38]], [[0, -66], [1, -86.39379797371932], [-1, -86.39379797371932], [0, -30], [1, -172.78759594743863], [0, -127]]]
+];
+function showStep(index){
+ const d=demo,route=lessons[level];
+ d.index=index;d.elapsed=0;
+ const [turn,length]=route[index];
+ const from=route[index-1]?.[0]||0;
+ d.duration=900*Math.abs(from-turn);
+ d.origin=d.points[index];p=d.origin;steer=from;gear=Math.sign(length);won=false;
+ const direction=turn>0?'right':'left',opposite=turn>0?'left':'right';
+ const action=gear>0?'Drive forward':'Reverse';
+ const angle=Math.round(Math.abs(length)/110*180/pi);
+ const instruction=turn?('Turn fully '+direction+'. '+action+' through '+angle+'°. '+(gear<0?'Watch the nose swing '+opposite+'.':'Follow the curve.')):
+ (from?'Center the wheel. ':'')+action+(index===route.length-1?' straight into the space and stop.':' straight to the next turn.');
+ $('#title').textContent='Step '+(index+1)+' of '+route.length;
+ $('#tip').textContent=instruction;
+ $('#backStep').disabled=index===0;
+ $('#nextStep').textContent=index===route.length-1?'Practice':'Next ›';
+ $('#nextStep').disabled=true;
+ paintWheel(steer);draw()
+}
+function playStep(dt){
+ const d=demo;if(d.finished)return;
+ const route=lessons[level], [turn,length]=route[d.index],from=route[d.index-1]?.[0]||0;
+ d.elapsed+=dt*1000;
+ const u=d.duration?Math.min(1,d.elapsed/d.duration):1;
+ steer=from+(turn-from)*u;
+ const progress=Math.min(1,Math.max(0,d.elapsed-d.duration)*.085/Math.abs(length));
+ p=step(d.origin,length*progress);
+ if(progress===1){
+ d.finished=true;$('#nextStep').disabled=false;
+ won=d.index===route.length-1&&fitsBay(p);
+ if(won)$('#title').textContent='Parked · '+route.length+' of '+route.length
+ }
+ paintWheel(steer);draw()
+}
+function selectStep(i){demo.finished=false;showStep(i)}
+$('#tutorial').onclick=()=>{
+ if(demo){start(level,true);return}
+ if(!lessons[level])return;
+ save();demo={points:[]};start(level,false,true);
+ let q=p;
+ for(const [turn,length] of lessons[level]){demo.points.push(q);steer=turn;q=step(q,length)}
+ selectStep(0)
+};
+$('#backStep').onclick=()=>{if(demo?.index)selectStep(demo.index-1)};
+$('#replay').onclick=()=>{if(demo)selectStep(demo.index)};
+$('#nextStep').onclick=()=>{
+ if(!demo?.finished)return;
+ if(demo.index+1===lessons[level].length)start(level,true);
+ else selectStep(demo.index+1)
+};
 function update(){
  const turn=steer>0?'right':'left',drive=gear>0?'Forward':'Reverse';
  let title=won?'Nicely parked!':inside?'Inside the space':drive+' · '+(!steer?'Straight':turn);
@@ -258,6 +376,7 @@ function update(){
  $('#forward').classList.toggle('on',moving===1);$('#reverse').classList.toggle('on',moving===-1);draw()
 }
 function stop(){
+ if(demo)return;
  moving=0;won=inside;
  if(won){done[level]=true;menu();arrows()}save()
  update()
@@ -269,10 +388,13 @@ function setWheel(s){
  else {paintWheel(s);draw()}
 }
 function run(d){
+ if(demo)return;
  won=false;gear=moving=d;msg='';last=performance.now();update()
 }
 function tick(t){
  const dt=Math.max(0,Math.min(.05,(t-previous)/1000));previous=t;
+ if(demo){playStep(dt);requestAnimationFrame(tick);return}
+ if(impact)draw();
  if(snap){
   snap.elapsed+=dt;
   const u=Math.min(1,snap.elapsed/.18);
@@ -285,7 +407,7 @@ function tick(t){
  let distance=Math.min(0.05,Math.max(0,(t-last)/1000))*56;last=t;
  let q=step(p,moving*distance);
  let corners=[-23,89].flatMap(f=>[-28,28].map(r=>point(q,f,r)));
- if(blocked(q)){msg='Close to a parked car. There’s room to adjust and try again.';stop()}
+ if(blocked(q,true)){msg='You bumped a parked car. Move away slowly and try again.';inside=false;stop()}
  else if(corners.some(([x,y])=>x<1||x>619||y<31||y>459)){msg='At the edge of the lot. There’s room to go the other way.';stop()}
  else{
  p=q;dirty=true;
@@ -352,12 +474,13 @@ wheel.onpointermove=e=>{
 };
 wheel.onlostpointercapture=wheel.onpointercancel=wheel.onpointerup=e=>{if(drag===e.pointerId){drag=null;relax()}};
 window.onkeydown=e=>{
+ if(demo){if(e.key==='Escape')start(level,true);return}
  if(e.key===' '&&e.target?.type==='checkbox')return;
  let keys={ArrowLeft:()=>press(e.key,-1),ArrowRight:()=>press(e.key,1),' ':center,ArrowUp:()=>run(1),ArrowDown:()=>run(-1)};
  if(Object.prototype.hasOwnProperty.call(keys,e.key)){e.preventDefault();if(!e.repeat)keys[e.key]()}
 };
 window.onkeyup=e=>{release(e.key);if((e.key==='ArrowUp'&&moving===1)||(e.key==='ArrowDown'&&moving===-1))stop()};
-window.onblur=document.onvisibilitychange=()=>{held.clear();drag=null;relax();stop()};
+window.onblur=document.onvisibilitychange=()=>{if(demo)return;held.clear();drag=null;relax();stop()};
 window.onpagehide=save;
 let initial=0;
 try{initial=JSON.parse(window.localStorage?.getItem(saveKey)||'{}').active||0}catch{}
